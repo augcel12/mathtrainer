@@ -1241,7 +1241,7 @@ G['By parts & partial fractions'] = function(){
 G['Improper integrals'] = function(){
   var p=rand(2,5), a=rand(2,6), c=rand(2,4);
   return any(
-    function(){ return qI('1/x^'+p,'1','inf','1/'+(p-1),'1/xᵖ out to infinity converges only when p > 1, and equals 1/(p − 1).'); },
+    function(){ return qI('1/x^'+p,'1','inf',fs(1,p-1),'1/xᵖ out to infinity converges only when p > 1, and equals 1/(p − 1).'); },
     function(){ return qI('1/x^2',String(c),'inf','1/'+c,'−1/x goes to 0 at infinity, leaving 1/a.'); },
     function(){ return qI('e^(-'+a+'x)','0','inf','1/'+a,'Decay rate a gives total area 1/a.'); },
     function(){ return qI('1/(1+x^2)','0','inf','pi/2','arctan levels off at π/2.'); },
