@@ -61,6 +61,37 @@
   table.cfg td.lft { white-space: nowrap; padding-right: 14px; }
   table.cfg td.dsc { color: #555; font-size: 14px; }
 
+  #keybox { font-size: 17px; }
+  .kjump { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 16px 0 12px; font-size: 15px; }
+  .khide { font-size: 15px; }
+  #keybox h2 { font-size: 20px; font-weight: bold; margin: 0; padding: 30px 0 4px; }
+  .ksub { font-weight: bold; font-size: 15px; color: #444; margin: 18px 0 4px; }
+  .kg { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); column-gap: 28px; }
+  .kg .kr { border-top: 1px solid #e2e2e2; padding: 8px 0; line-height: 1.7; min-width: 0; }
+  .kg .tx .kl { display: block; font-size: 14px; color: #444; line-height: 1.5; }
+  .kg .tx.big .kl { font-size: 17px; color: #000; line-height: 1.7; }
+  #keybox .bd { font-size: 52%; }
+  #keybox .lim > span { font-size: 64%; }
+  #keybox sup, #keybox sub { line-height: 0; }
+  .ktw + .note + .kg { margin-top: 16px; }
+  .ucirc .dot { fill: #0000cc; }
+  .kn { font-size: 13px; color: #666; line-height: 1.4; }
+  .kp { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 4px 0 12px; line-height: 1.6; }
+  .ktw { overflow-x: auto; }
+  table.kt { border-collapse: collapse; margin: 14px 0 4px; }
+  .kt th { font-weight: normal; color: #444; text-align: left; padding: 6px 14px 6px 0; }
+  .kt td { border-top: 1px solid #e2e2e2; padding: 6px 18px 6px 0; white-space: nowrap; }
+  .ucirc { width: 100%; height: auto; display: block; margin-top: 6px; font-family: inherit; }
+  .ucirc .xy { font-size: 18px; } .ucirc .rad { font-size: 16px; } .ucirc .deg { font-size: 13px; fill: #666; }
+  .ucirc .halo text { paint-order: stroke; stroke: #fff; stroke-width: 5px; }
+  .quiz .kr { cursor: pointer; }
+  .quiz .kr:not(.open) .ka { opacity: 0; }
+  .quiz .kr:not(.open) .kn { visibility: hidden; }
+  .quiz div.kr:not(.open), .quiz span.kr:not(.open), .quiz td.kr:not(.open) { background: #f1f3fb; }
+  .kback { position: sticky; top: 0; background: #fff; margin: 0 -18px; padding: 8px 18px; border-bottom: 1px solid #ccc; z-index: 1; }
+  .kback button.start { margin: 0 12px 0 0; }
+  #keyover section { scroll-margin-top: 50px; }
+
   /* maths */
   i { font-family: Georgia, "Times New Roman", serif; }
   .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: 74%; line-height: 1.3; margin: 0 .12em; }
@@ -91,7 +122,9 @@
     .problem.mth, .problem.mth input { font-size: 26px; }
     .problem.mth input.wide { width: 290px; }
     .given { font-size: 18px; }
-    .tabs button { padding: 7px 8px; font-size: 15px; }
+    .tabs button { padding: 7px 6px; font-size: 14px; }
+    .tabs { gap: 0; }
+    .ucirc .xy { font-size: 20px; } .ucirc .rad { font-size: 18px; } .ucirc .deg { font-size: 15px; }
     table.cfg td.lft { padding-right: 8px; }
     table.cfg td.dsc { font-size: 13px; }
   }
@@ -108,8 +141,9 @@
     <button type="button" role="tab" id="tab_alg" aria-selected="false">Algebra</button>
     <button type="button" role="tab" id="tab_trig" aria-selected="false">Trig</button>
     <button type="button" role="tab" id="tab_calc" aria-selected="false">Calculus</button>
+    <button type="button" role="tab" id="tab_key" aria-selected="false">Key</button>
   </div>
-  <div class="pickall">Select <button type="button" class="link" id="all">all</button> / <button type="button" class="link" id="none">none</button></div>
+  <div class="pickall" id="pickall">Select <button type="button" class="link" id="all">all</button> / <button type="button" class="link" id="none">none</button></div>
 
   <div id="s_arith">
   <div class="sect">Arithmetic</div>
@@ -304,6 +338,8 @@
   <div id="s_alg" hidden><div id="list_alg"></div></div>
   <div id="s_trig" hidden><div id="list_trig"></div></div>
   <div id="s_calc" hidden><div id="list_calc"></div></div>
+  <div id="s_key" hidden><div id="keybox"></div></div>
+  <div id="session">
   <div class="note" id="howto" hidden>Type answers the way you would write them: <b>sec^2x</b>, <b>e^(3x)/3</b>, <b>sqrt3/2</b>, <b>5pi/6</b>, <b>ln|x|</b>, <b>inf</b>, <b>dne</b>. Any equivalent form counts.</div>
 
   <div class="sect">Session</div>
@@ -318,6 +354,7 @@
 
   <div id="err" role="alert"></div>
   <button class="start" id="startBtn">Start</button>
+  </div>
 </div>
 
 <!-- ============ GAME ============ -->
@@ -335,7 +372,12 @@
     <button type="button" class="start" id="nextBtn">Next (Enter)</button>
   </div>
   <div class="keys" id="keys"></div>
-  <div class="foot"><button type="button" class="link" id="idk">Show answer (Esc)</button> <button type="button" class="link" id="quit">End round</button></div>
+  <div class="foot"><button type="button" class="link" id="idk">Show answer (Esc)</button> <button type="button" class="link" id="keyBtn">Key</button> <button type="button" class="link" id="quit">End round</button></div>
+</div>
+
+<!-- ============ KEY, OPENED MID-ROUND ============ -->
+<div class="wrap" id="keyover" hidden>
+  <div class="kback"><button type="button" class="start" id="keyBack">Back to the round</button> <span class="note">The clock is stopped.</span></div>
 </div>
 
 <!-- ============ RESULTS ============ -->
@@ -600,6 +642,7 @@ G['Fractions & %'] = function(){
 // Expressions: one small parser reads your answers, draws the problems
 // and compares the two, so any equivalent form of an answer is accepted.
 // =====================================================================
+var letters=false;                    // the key writes rules with a, b, n; typed answers never use them
 var FN = {
   sin:Math.sin, cos:Math.cos, tan:Math.tan,
   sec:function(a){ return 1/Math.cos(a); }, csc:function(a){ return 1/Math.sin(a); }, cot:function(a){ return Math.cos(a)/Math.sin(a); },
@@ -616,6 +659,7 @@ function tokenize(s){
     if(m){ out.push({ t:'num', v:Number(m[0]), s:m[0] }); s=s.slice(m[0].length); continue; }
     if('+-*/^()|!'.indexOf(s[0])>=0){ out.push({ t:s[0] }); s=s.slice(1); continue; }
     for(var i=0;i<WORDS.length;i++) if(s.indexOf(WORDS[i][0])===0){ k=WORDS[i]; break; }
+    if(!k && letters && /^[abcknuvy]/.test(s)) k=[s[0],'var',s[0]];
     if(!k) throw new Error('unknown symbol');
     out.push({ t:k[1], s:k[2] }); s=s.slice(k[0].length);
   }
@@ -1337,7 +1381,7 @@ var SUBJECTS={
     ['BC topics',[['By parts & partial fractions','',0],['Improper integrals','',0],['Series','sums and radius of convergence',0],['Taylor coefficients','',0],['Parametric & vectors','',0],['Polar calculus','',0],['Differential equations','growth, logistic, Euler, separable',0]]]
   ]
 };
-var NAMES={ arith:'Arithmetic', alg:'Algebra', trig:'Trig', calc:'Calculus' }, subject='arith', BOX=[];
+var NAMES={ arith:'Arithmetic', alg:'Algebra', trig:'Trig', calc:'Calculus', key:'Key' }, subject='arith', played='arith', BOX=[];
 Object.keys(SUBJECTS).forEach(function(s){
   var h='';
   SUBJECTS[s].forEach(function(sec){
@@ -1354,6 +1398,8 @@ function showSubject(s){
   subject=NAMES[s] ? s : 'arith';
   Object.keys(NAMES).forEach(function(k){ $('s_'+k).hidden = k!==subject; $('tab_'+k).setAttribute('aria-selected', k===subject); });
   $('howto').hidden = subject==='arith';
+  $('session').hidden = $('pickall').hidden = subject==='key';
+  if(subject!=='key') played=subject;
   $('err').textContent='';
 }
 Object.keys(NAMES).forEach(function(k){ $('tab_'+k).addEventListener('click',function(){ showSubject(k); save(); }); });
@@ -1361,10 +1407,196 @@ function setAll(on){ document.querySelectorAll('#s_'+subject+' input[id^=en_]').
 $('all').addEventListener('click',function(){ setAll(true); });
 $('none').addEventListener('click',function(){ setAll(false); });
 
+// =====================================================================
+// KEY: every rule the problems use. Rows: [kind, left, right, note]
+//   same = identity, d = derivative, a = antiderivative, lim = [f, to], txt = plain
+// =====================================================================
+function kk(s){ letters=true; try { return draws(parse(s)); } finally { letters=false; } }
+var V=function(s){ return '<i>'+s+'</i>'; }, _n='<i>n</i>', _a='<i>a</i>', _b='<i>b</i>', _y='<i>y</i>', _r='<i>r</i>', _u='<i>u</i>', _v='<i>v</i>', _t='<i>t</i>', th='<i>θ</i>';
+function ddx(y,x){ return frac('<i>d'+y+'</i>','<i>d'+x+'</i>'); }
+function pw(x,y){ return x+'<sup>'+y+'</sup>'; }
+var KEY=[
+['uc','Unit circle',[
+  ['html','circle'],
+  ['html','table'],
+  ['txt','Sign by quadrant','I all + &nbsp;·&nbsp; II sin &nbsp;·&nbsp; III tan &nbsp;·&nbsp; IV cos','The function named is the positive one, along with its reciprocal.'],
+  ['txt','Degrees to radians','× π/180','180° is π. Going back, multiply by 180/π.'],
+  ['txt','Right triangle','sin = opp/hyp, &nbsp;cos = adj/hyp, &nbsp;tan = opp/adj','On the circle the hypotenuse is 1, so cos is x and sin is y.'],
+  ['txt','arcsin and arctan give','−π/2 to π/2','arctan never reaches the ends.'],
+  ['txt','arccos gives','0 to π','So a negative input lands in quadrant II.']]],
+['id','Trig identities',[
+  ['h','Pythagorean'],
+  ['same','sin^2(x)+cos^2(x)','1','The other two are this one divided by cos² or sin².'],['same','1+tan^2(x)','sec^2(x)'],['same','1+cot^2(x)','csc^2(x)'],
+  ['h','Reciprocal and quotient'],
+  ['same','tan(x)','sin(x)/cos(x)'],['same','cot(x)','cos(x)/sin(x)'],['same','sec(x)','1/cos(x)'],['same','csc(x)','1/sin(x)'],
+  ['h','Double angle'],
+  ['same','sin(2x)','2sin(x)cos(x)'],['same','cos(2x)','cos^2(x)-sin^2(x)'],['same','cos(2x)','1-2sin^2(x)','Swap cos² for 1 − sin².'],['same','cos(2x)','2cos^2(x)-1','Swap sin² for 1 − cos².'],['same','tan(2x)','2tan(x)/(1-tan^2(x))'],
+  ['h','Power reducing'],
+  ['same','sin^2(x)','(1-cos(2x))/2','Use these to integrate sin² and cos².'],['same','cos^2(x)','(1+cos(2x))/2'],
+  ['h','Sum and difference'],
+  ['same','sin(a+b)','sin(a)cos(b)+cos(a)sin(b)','sin mixes the functions and keeps the sign.'],['same','sin(a-b)','sin(a)cos(b)-cos(a)sin(b)'],
+  ['same','cos(a+b)','cos(a)cos(b)-sin(a)sin(b)','cos pairs like with like and flips the sign.'],['same','cos(a-b)','cos(a)cos(b)+sin(a)sin(b)'],['same','tan(a+b)','(tan(a)+tan(b))/(1-tan(a)tan(b))'],
+  ['h','Even, odd and shifts'],
+  ['same','sin(-x)','-sin(x)','Odd.'],['same','cos(-x)','cos(x)','Even.'],['same','tan(-x)','-tan(x)','Odd.'],
+  ['same','sin(x+pi)','-sin(x)','Half a turn negates both coordinates.'],['same','cos(x+pi)','-cos(x)'],['same','sin(pi-x)','sin(x)','Mirror across the y-axis.'],['same','sin(pi/2-x)','cos(x)','Swaps the two legs of the triangle.'],['same','cos(pi/2-x)','sin(x)'],
+  ['h','Waves and polar'],
+  ['txt','Period of sin(B'+X+'), cos(B'+X+')','2π/|B|','A bigger B means a faster, shorter wave.'],['txt','Period of tan(B'+X+')','π/|B|'],
+  ['txt','Max of A sin(B'+X+') + D','D + |A|','|A| is the amplitude, D is the midline.'],
+  ['txt','Polar to '+X+', '+_y,X+' = '+_r+' cos '+th+', &nbsp;'+_y+' = '+_r+' sin '+th],['txt',X+', '+_y+' to polar',_r+'² = '+X+'² + '+_y+'², &nbsp;tan '+th+' = '+_y+'/'+X,'Use the signs of x and y to choose the quadrant.']]],
+['alg','Algebra',[
+  ['h','Exponents'],
+  ['same','x^a*x^b','x^(a+b)'],['same','x^a/x^b','x^(a-b)'],['same','(x^a)^b','x^(a*b)'],['same','x^(-a)','1/x^a'],['txt',pw(X,_a+'/'+_n),'<sup>'+_n+'</sup>√<span class="rt">'+pw(X,_a)+'</span>','The root is the denominator.'],['same','(x*y)^a','x^a*y^a','Works for products, never for sums.'],['same','x^0','1','For x ≠ 0.'],
+  ['h','Logs'],
+  ['same','ln(a*b)','ln(a)+ln(b)'],['same','ln(a/b)','ln(a)-ln(b)'],['same','ln(a^n)','n*ln(a)'],['same','ln(e^x)','x','e and ln undo each other.'],['same','e^(ln(x))','x'],['same','ln(1)','0'],['same','b^x','e^(x*ln(b))'],['txt','log<sub>'+_b+'</sub> '+_a,frac('ln '+_a,'ln '+_b)],
+  ['h','Factoring and quadratics'],
+  ['same','a^2-b^2','(a-b)(a+b)','a² + b² does not factor.'],['same','a^2+2a*b+b^2','(a+b)^2'],['same','a^3-b^3','(a-b)(a^2+a*b+b^2)'],['same','a^3+b^3','(a+b)(a^2-a*b+b^2)'],
+  ['txt',_a+X+'² + '+_b+X+' + <i>c</i> = 0',X+' = '+frac('−'+_b+' ± √<span class="rt">'+_b+'² − 4'+_a+'<i>c</i></span>','2'+_a)],['same','x^2+b*x','(x+b/2)^2-(b/2)^2','Completing the square: half of b, squared.'],
+  ['h','Fractions and lines'],
+  ['same','a/b+c/k','(a*k+b*c)/(b*k)'],['same','(a/b)/(c/k)','(a*k)/(b*c)','Flip the second and multiply.'],['txt','Conjugate of √<span class="rt">'+_a+'</span> − '+_b,'√<span class="rt">'+_a+'</span> + '+_b,'Their product, a − b², has no root.'],
+  ['txt','Slope',frac(_y+'<sub>2</sub> − '+_y+'<sub>1</sub>',X+'<sub>2</sub> − '+X+'<sub>1</sub>')],['txt','Line through a point',_y+' = '+_y+'<sub>1</sub> + <i>m</i>('+X+' − '+X+'<sub>1</sub>)']]],
+['lim','Limits',[
+  ['h','Know on sight'],
+  ['lim','sin(x)/x','0','1'],['lim','tan(x)/x','0','1'],['lim','(1-cos(x))/x','0','0'],['lim','(1-cos(x))/x^2','0','1/2'],['lim','(e^x-1)/x','0','1'],['lim','ln(1+x)/x','0','1'],['lim','(1+a/x)^x','inf','e^a'],['lim','arctan(x)','inf','pi/2'],
+  ['h','Methods'],
+  ['txt','Plug in, get 0/0','factor and cancel, conjugate, or L’Hôpital','0/0 is not an answer; it means there is more to do.'],['txt','Plug in, get (number)/0','∞, −∞ or does not exist','Check the sign on each side.'],
+  ['txt','L’Hôpital',lim(_a,frac(F,GG))+' = '+lim(_a,frac(F+PR,GG+PR)),'Only for 0/0 or ∞/∞. Top and bottom separately.'],['txt','0 · ∞','rewrite as a fraction'],['txt','1 to the ∞','take ln, find the limit, then undo with e'],
+  ['h','At infinity'],
+  ['txt','Bottom degree bigger','0'],['txt','Same degree','ratio of leading coefficients'],['txt','Top degree bigger','±∞','One degree bigger also means a slant asymptote: divide.'],['txt','Growth, slowest to fastest','ln '+X+', &nbsp;powers, &nbsp;'+pw(V('e'),X)+', &nbsp;'+_n+'!'],['txt','√<span class="rt">'+X+'²</span>','|'+X+'|','Which is −x when x is negative.'],
+  ['h','Definitions'],
+  ['txt','Limit exists when','left limit = right limit'],['txt','Continuous at '+_a,lim(_a,F+'('+X+')')+' = '+F+'('+_a+')'],['txt',F+PR+'('+X+')',lim('0',frac(F+'('+X+' + <i>h</i>) − '+F+'('+X+')','<i>h</i>'),'<i>h</i>')],['txt','A factor cancels','hole'],['txt','A bottom factor stays','vertical asymptote']]],
+['der','Derivatives',[
+  ['h','Rules for combining'],
+  ['txt','('+F+GG+')'+PR,F+PR+GG+' + '+F+GG+PR,'Product: each takes a turn.'],['txt','('+F+'/'+GG+')'+PR,frac(F+PR+GG+' − '+F+GG+PR,GG+'²'),'Quotient: the order matters.'],['txt','['+F+'('+GG+'('+X+'))]'+PR,F+PR+'('+GG+'('+X+')) · '+GG+PR+'('+X+')','Chain: outside first, inside left alone, times inside′.'],['txt','('+F+'<sup>−1</sup>)'+PR+'('+_b+')',frac('1',F+PR+'('+_a+')'),'where f(a) = b.'],['txt','Implicit','every '+_y+' you differentiate leaves a '+_y+PR],
+  ['h','Derivatives to know'],
+  ['d','x^n','n*x^(n-1)'],['d','sqrt(x)','1/(2sqrt(x))'],['d','1/x','-1/x^2'],['d','e^x','e^x'],['d','b^x','b^x*ln(b)'],['d','ln(x)','1/x'],
+  ['d','sin(x)','cos(x)'],['d','cos(x)','-sin(x)','Every "co" function picks up a minus.'],['d','tan(x)','sec^2(x)'],['d','cot(x)','-csc^2(x)'],['d','sec(x)','sec(x)tan(x)'],['d','csc(x)','-csc(x)cot(x)'],
+  ['d','arcsin(x)','1/sqrt(1-x^2)'],['d','arccos(x)','-1/sqrt(1-x^2)'],['d','arctan(x)','1/(1+x^2)'],
+  ['h','Using them'],
+  ['txt','Local max',F+PR+' goes + to −'],['txt','Local min',F+PR+' goes − to +'],['txt','Inflection point',F+PR+PR+' changes sign'],['txt','Concave up',F+PR+PR+' &gt; 0'],['txt','Absolute max or min','compare '+F+' at critical points and endpoints'],
+  ['txt','Tangent line at '+_a,_y+' = '+F+'('+_a+') + '+F+PR+'('+_a+')('+X+' − '+_a+')'],['txt','Mean Value Theorem',F+PR+'(<i>c</i>) = '+frac(F+'('+_b+') − '+F+'('+_a+')',_b+' − '+_a),'f continuous on [a, b], differentiable inside.'],['txt','Average rate of change',frac(F+'('+_b+') − '+F+'('+_a+')',_b+' − '+_a)],
+  ['txt','Velocity, acceleration',V('v')+' = '+X+PR+'('+_t+'), &nbsp;'+_a+' = '+X+PR+PR+'('+_t+')'],['txt','Speed','|velocity|','Speeding up when v and a have the same sign.']]],
+['int','Integrals',[
+  ['h','Antiderivatives to know'],
+  ['a','x^n','x^(n+1)/(n+1)','For n ≠ −1.'],['a','1/x','ln(|x|)'],['a','e^x','e^x'],['a','b^x','b^x/ln(b)'],
+  ['a','cos(x)','sin(x)'],['a','sin(x)','-cos(x)'],['a','sec^2(x)','tan(x)'],['a','csc^2(x)','-cot(x)'],['a','sec(x)tan(x)','sec(x)'],['a','csc(x)cot(x)','-csc(x)'],['a','tan(x)','-ln(|cos(x)|)'],['a','cot(x)','ln(|sin(x)|)'],
+  ['a','1/(1+x^2)','arctan(x)'],['a','1/sqrt(1-x^2)','arcsin(x)'],['a','1/(x^2+a^2)','arctan(x/a)/a'],
+  ['h','Methods'],
+  ['txt','Inside is linear, '+_a+X+' + '+_b,'integrate the outside, divide by '+_a],['txt','<i>u</i>-substitution',integ(F+'('+GG+'('+X+'))'+GG+PR+'('+X+')')+' = '+integ(F+'('+_u+')',undefined,undefined,'u'),'Look for an inside function whose derivative is also there.'],
+  ['h','Fundamental theorem and properties'],
+  ['txt',integ(F+PR+'('+X+')',_a,_b),F+'('+_b+') − '+F+'('+_a+')'],['txt',ddx('',X.replace(/<.?i>/g,''))+' '+integ(F+'('+_t+')',_a,'<i>u</i>','t'),F+'('+_u+') · '+_u+PR],['txt','Final value',F+'('+_b+') = '+F+'('+_a+') + '+integ(F+PR+'('+X+')',_a,_b)],['txt','Swap the limits','the sign flips'],
+  ['h','Applications'],
+  ['txt','Average value',frac('1',_b+' − '+_a)+' '+integ(F+'('+X+')',_a,_b)],['txt','Area between curves',integ('(top − bottom)',_a,_b)],['txt','Disks','π '+integ(V('R')+'²',_a,_b)],['txt','Washers','π '+integ('('+V('R')+'² − '+_r+'²)',_a,_b),'Square each one, then subtract.'],['txt','Known cross-sections',integ('A('+X+')',_a,_b),'A(x) is the area of one slice.'],
+  ['txt','Displacement',integ(_v+'('+_t+')',_a,_b,'t')],['txt','Total distance',integ('|'+_v+'('+_t+')|',_a,_b,'t')]]],
+['bc','BC topics',[
+  ['h','More integrals'],
+  ['txt','By parts',integ(_u,undefined,undefined,'v')+' = '+_u+_v+' − '+integ(_v,undefined,undefined,'u'),'Pick u in this order: Log, Inverse trig, Algebra, Trig, Exponential.'],['txt','Partial fractions',frac('1','('+X+' − '+_a+')('+X+' − '+_b+')')+' = '+frac('A',X+' − '+_a)+' + '+frac('B',X+' − '+_b)],['txt',integ(frac('1',pw(X,V('p'))),1,'∞'),frac('1',V('p')+' − 1')+' if '+V('p')+' &gt; 1','Otherwise it diverges.'],
+  ['h','Maclaurin series'],
+  ['txt',pw(V('e'),X),'1 + '+X+' + '+frac(X+'²','2!')+' + '+frac(X+'³','3!')+' + …','All x.'],['txt','sin '+X,X+' − '+frac(X+'³','3!')+' + '+frac(pw(X,5),'5!')+' − …','All x. Odd powers.'],['txt','cos '+X,'1 − '+frac(X+'²','2!')+' + '+frac(pw(X,4),'4!')+' − …','All x. Even powers.'],
+  ['txt',frac('1','1 − '+X),'1 + '+X+' + '+X+'² + '+X+'³ + …','|x| < 1.'],['txt','ln(1 + '+X+')',X+' − '+frac(X+'²','2')+' + '+frac(X+'³','3')+' − …','−1 < x ≤ 1. No factorials.'],['txt','arctan '+X,X+' − '+frac(X+'³','3')+' + '+frac(pw(X,5),'5')+' − …','|x| ≤ 1. No factorials.'],
+  ['txt','Coefficient of '+pw('('+X+' − '+_a+')',_n),frac(F+'<sup>('+_n+')</sup>('+_a+')',_n+'!')],
+  ['h','Convergence'],
+  ['txt','Geometric',frac('first term','1 − '+_r)+' if |'+_r+'| &lt; 1'],['txt','Terms do not go to 0','diverges','Terms going to 0 proves nothing by itself.'],['txt','<i>p</i>-series Σ 1/'+pw(_n,V('p')),'converges when '+V('p')+' &gt; 1'],['txt','Ratio test','limit of |next/current| &lt; 1 converges, &gt; 1 diverges','Equal to 1 tells you nothing. Check endpoints separately.'],['txt','Alternating','converges if terms shrink to 0','Error is at most the next term.'],['txt','Lagrange error',frac('max |'+F+'<sup>('+_n+'+1)</sup>|','('+_n+' + 1)!')+' |'+X+' − '+_a+'|<sup>'+_n+'+1</sup>'],
+  ['h','Parametric and polar'],
+  ['txt','Slope',ddx('y','x')+' = '+frac(_y+PR+'('+_t+')',X+PR+'('+_t+')')],['txt','Second derivative',frac('<i>d</i>/<i>dt</i> of slope',X+PR+'('+_t+')')],['txt','Speed','√<span class="rt">'+X+PR+'² + '+_y+PR+'²</span>','Integrate speed to get arc length.'],['txt','Arc length of '+_y+' = '+F+'('+X+')',integ('√<span class="rt">1 + '+F+PR+'²</span>',_a,_b)],['txt','Polar area',frac('1','2')+' '+integ(_r+'²','<i>α</i>','<i>β</i>','θ')],['txt','Petals of sin '+_n+th+' or cos '+_n+th,_n+' if odd, 2'+_n+' if even'],
+  ['h','Differential equations'],
+  ['txt',ddx('y','t')+' = <i>k</i>'+_y,_y+' = '+_y+'<sub>0</sub> '+pw(V('e'),V('kt'))],['txt',ddx('P','t')+' = <i>kP</i>(1 − <i>P</i>/<i>K</i>)','levels off at <i>K</i>, grows fastest at <i>K</i>/2'],['txt','Euler’s method','new '+_y+' = old '+_y+' + slope × step'],['txt','Separable','all '+_y+' on one side, integrate, find <i>C</i> right away']]],
+['num','Arithmetic',[
+  ['h','Squares, cubes and powers of 2'],
+  ['html','powers'],
+  ['h','Fractions as decimals'],
+  ['html','decimals'],
+  ['h','Counting'],
+  ['html','facts'],
+  ['txt','P('+_n+', '+_r+')',frac(_n+'!','('+_n+' − '+_r+')!'),'Order matters: r factors counting down from n.'],['txt','C('+_n+', '+_r+')',frac(_n+'!',_r+'!('+_n+' − '+_r+')!'),'Order does not matter, so divide by r!.'],['txt','GCF × LCM of '+_a+' and '+_b,_a+_b],['txt',_a+'% of '+_b,_b+'% of '+_a,'16% of 25 is 25% of 16, which is 4.'],
+  ['h','Values for estimating'],
+  ['html','consts']]]
+];
+var KEY_FOR={ 'Unit circle':'uc','Find the angle':'uc','Inverse trig':'uc','Degrees & radians':'uc','One ratio to another':'uc','Trig decimals':'uc','Identities':'id','Sum & difference':'id','Waves':'id','Polar coordinates':'id' };
+SUBJECTS.alg[0][1].forEach(function(r){ KEY_FOR[r[0]]='alg'; });
+SUBJECTS.calc.forEach(function(s,i){ s[1].forEach(function(r){ KEY_FOR[r[0]]=['lim','der','int','bc'][i]; }); });
+KEY_FOR['Solve for x']='alg'; KEY_FOR.Logarithms='alg';
+
+function plainExact(v){ return exact(v).replace(/sqrt\((\d)\)/g,'√$1').replace('-','−'); }
+function svgCircle(){
+  var C=310, K=262, R=190, s='<circle cx="'+C+'" cy="'+K+'" r="'+R+'" fill="none" stroke="#000" stroke-width="1.5"/><path d="M'+(C-R-14)+' '+K+'H'+(C+R+14)+'M'+C+' '+(K-R-14)+'V'+(K+R+14)+'" stroke="#bbb"/>';
+  function T(x,y,a,c,t){ return '<text x="'+x.toFixed(1)+'" y="'+(y+5).toFixed(1)+'" text-anchor="'+a+'" class="'+c+'">'+t+'</text>'; }
+  DENS.slice().sort(function(a,b){ return a[0]/a[1]-b[0]/b[1]; }).forEach(function(k){
+    var t=k[0]*Math.PI/k[1], c=Math.cos(t), d=Math.sin(t), g=function(r){ return [C+r*c,K-r*d]; }, p=g(R), q=g(150), z=g(104), o=g(R+14);
+    var side=Math.abs(c)<0.01 ? 'middle' : c>0 ? 'start' : 'end', rad=ang(k[0],k[1]).replace('pi','π'); if(Math.abs(c)<0.01) o[1]+= d>0?-6:8;
+    s+='<g class="kr">'+'<path d="M'+C+' '+K+'L'+p[0].toFixed(1)+' '+p[1].toFixed(1)+'" stroke="#ddd"/><circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="5" class="dot"/><circle cx="'+(C+(R+18)*c).toFixed(1)+'" cy="'+(K-(R+18)*d).toFixed(1)+'" r="26" fill="#fff" fill-opacity="0"/>'
+      +'<g class="halo">'+T(q[0],q[1],'middle','rad',rad)+T(z[0],z[1],'middle','deg',(180*k[0]/k[1])+'°')+'</g>'
+      +'<g class="ka">'+T(o[0],o[1],side,'xy','('+plainExact(Math.abs(c)<1e-12?0:c)+', '+plainExact(Math.abs(d)<1e-12?0:d)+')')+'</g></g>';
+  });
+  return '<svg class="ucirc" viewBox="0 0 620 524" role="img" aria-label="Unit circle with the angle in degrees and radians and the point (cos, sin) at each of 16 angles">'+s+'</svg><div class="note">Each point is (cos, sin). tan is the second divided by the first.</div>';
+}
+function grid(head,rows){
+  return '<div class="ktw"><table class="kt">'+(head?'<tr>'+head.map(function(h){ return '<th>'+h+'</th>'; }).join('')+'</tr>':'')+rows.map(function(r){ return '<tr>'+r.map(function(c,i){ return i ? '<td class="kr"><span class="ka">'+c+'</span></td>' : '<th>'+c+'</th>'; }).join('')+'</tr>'; }).join('')+'</table></div>';
+}
+function seq(a,b,f){ var o=[]; for(var i=a;i<=b;i++) o.push(f(i)); return o; }
+function pairs(list,eq){ return '<div class="kp">'+list.map(function(p){ return '<span class="kr">'+p[0]+(eq||' = ')+'<span class="ka">'+p[1]+'</span></span>'; }).join('')+'</div>'; }
+var BLOCK={
+  circle:svgCircle,
+  table:function(){
+    return grid(['','0','π/6','π/4','π/3','π/2'],['sin','cos','tan','sec','csc','cot'].map(function(f){
+      return [f].concat([[0,1],[1,6],[1,4],[1,3],[1,2]].map(function(k){ var v=FN[f](k[0]*Math.PI/k[1]); if(Math.abs(v)<1e-12) v=0; v=exact(v); return v==='dne'?'undefined':m(v); }));
+    }))+'<div class="note">sin climbs √0/2, √1/2, √2/2, √3/2, √4/2, and cos is the same list backwards.</div>';
+  },
+  powers:function(){ return pairs(seq(11,25,function(i){ return [i+'²',i*i]; }))+pairs(seq(2,12,function(i){ return [i+'³',i*i*i]; }))+pairs(seq(4,12,function(i){ return ['2<sup>'+i+'</sup>',Math.pow(2,i)]; })); },
+  decimals:function(){ return pairs([[1,3],[2,3],[1,4],[3,4],[1,5],[1,6],[5,6],[1,7],[1,8],[3,8],[5,8],[7,8],[1,9],[1,11],[1,12],[1,16]].map(function(f){
+    var v=f[0]/f[1], x=String(v); return [f[0]+'/'+f[1], x.length<8 ? x : x.slice(0,6)+'…']; })); },
+  facts:function(){ return pairs(seq(0,10,function(i){ for(var v=1,j=2;j<=i;j++) v*=j; return [i+'!',v.toLocaleString('en-US')]; })); },
+  consts:function(){ return pairs([['π',Math.PI],['<i>e</i>',Math.E],['<i>e</i>²',Math.exp(2)],['<i>e</i>³',Math.exp(3)],['√2',Math.SQRT2],['√3',Math.sqrt(3)],['√5',Math.sqrt(5)],['ln 2',Math.log(2)],['ln 3',Math.log(3)],['ln 5',Math.log(5)],['ln 10',Math.log(10)],['1 radian',180/Math.PI]].map(function(c){ return [c[0].replace(/^/,''),c[1].toFixed(3)+(c[0]==='1 radian'?'°':'')]; }),' ≈ '); }
+};
+(function(){
+  var h='<div class="kjump">'+KEY.map(function(s){ return '<button type="button" class="link" data-go="'+s[0]+'">'+s[1]+'</button>'; }).join('')+'</div>'
+    +'<label class="khide"><input type="checkbox" id="keyhide"> Hide the answers and quiz yourself (tap one to show it)</label>';
+  KEY.forEach(function(s){
+    var open=false;
+    h+='<section id="key_'+s[0]+'"><h2>'+s[1]+'</h2>';
+    s[2].forEach(function(r){
+      if(r[0]==='h'||r[0]==='html'){ if(open){ h+='</div>'; open=false; } h+= r[0]==='h' ? '<div class="ksub">'+r[1]+'</div>' : BLOCK[r[1]](); return; }
+      if(!open){ h+='<div class="kg">'; open=true; }
+      var L,A,note=r[3];
+      if(r[0]==='same'){ L=kk(r[1]); A=kk(r[2]); }
+      else if(r[0]==='d'){ L=dd(kk(r[1])); A=kk(r[2]); }
+      else if(r[0]==='a'){ L=integ(kk(r[1])); A=kk(r[2])+' + <i>C</i>'; }
+      else if(r[0]==='lim'){ L=lim(r[2]==='inf'?'∞':r[2],kk(r[1])); A=kk(r[3]); note=''; }
+      else { L=r[1]; A=r[2]; }
+      h+='<div class="kr'+(r[0]==='txt' ? (/class="(int|fr|lim)/.test(L) ? ' tx big' : ' tx') : '')+'"><span class="kl">'+L+'</span>'+(r[0]==='txt'?'':' <span class="op">=</span> ')+'<span class="ka">'+A+'</span>'+(note?'<div class="kn">'+note+'</div>':'')+'</div>';
+    });
+    h+=(open?'</div>':'')+'</section>';
+  });
+  $('keybox').innerHTML=h;
+})();
+$('keybox').addEventListener('click',function(e){
+  var go=e.target.closest('[data-go]'), r=e.target.closest('.kr');
+  if(go) return $('key_'+go.getAttribute('data-go')).scrollIntoView();
+  if(r && $('keybox').classList.contains('quiz')) r.classList.toggle('open');
+});
+$('keyhide').addEventListener('change',function(){
+  $('keybox').classList.toggle('quiz',this.checked);
+  $('keybox').querySelectorAll('.open').forEach(function(r){ r.classList.remove('open'); });
+});
+// opening it mid-round: the clock stops and it jumps to the right section
+var keyAt=0;
+function openKey(){
+  if(!cur) return;
+  keyAt=performance.now();
+  $('keyover').appendChild($('keybox')); $('game').style.display='none'; $('keyover').hidden=false;
+  var s=KEY_FOR[cur.mode]||'num'; $('key_'+s).scrollIntoView();
+}
+function closeKey(){
+  $('s_key').appendChild($('keybox')); $('keyover').hidden=true; $('game').style.display='block';
+  pStart+=performance.now()-keyAt; keyAt=0; window.scrollTo(0,0);
+  if(!shown) $('ans').focus();
+}
+$('keyBtn').addEventListener('click',openKey);
+$('keyBack').addEventListener('click',closeKey);
+
 // settings are remembered in this browser
 function save(){
-  var o={ _s:subject };
-  document.querySelectorAll('#config input, #config select').forEach(function(e){ o[keyOf(e)] = e.type==='checkbox' ? e.checked : e.value; });
+  var o={ _s:played };
+  document.querySelectorAll('#config input:not(#keyhide), #config select').forEach(function(e){ o[keyOf(e)] = e.type==='checkbox' ? e.checked : e.value; });
   try { localStorage.setItem('mathtrainer',JSON.stringify(o)); } catch(e){}
 }
 function keyOf(e){ var b=BOX.filter(function(x){ return x[0]===e.id; })[0]; return b ? 'm:'+b[1] : e.id; }   // by name, so new types don't shuffle it
@@ -1421,7 +1653,7 @@ function start(){
   $('ans').focus();
   clearInterval(tick);
   tick=setInterval(function(){
-    if(shown) return;                 // the clock stops while you read an answer
+    if(shown || keyAt) return;        // the clock stops while you read an answer
     timeLeft--;
     $('timeLeft').textContent=timeLeft;
     if(timeLeft<=0) end();
@@ -1531,6 +1763,7 @@ function submit(){
 }
 $('ans').addEventListener('input', typing);
 document.addEventListener('keydown', function(e){
+  if(keyAt && e.key==='Escape'){ e.preventDefault(); return closeKey(); }
   if($('game').style.display==='none' || e.isComposing) return;
   if(e.key==='Escape'){ e.preventDefault(); reveal(); }
   if(e.key==='Enter' && (shown || e.target===$('ans'))){ e.preventDefault(); if(!e.repeat) submit(); }
