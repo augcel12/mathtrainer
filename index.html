@@ -18,6 +18,7 @@
   input.r2 { width: 54px; }
   .op { color: #555; padding: 0 2px; }
   .sect { margin: 22px 0 6px; font-weight: bold; }
+  [hidden] { display: none !important; }
   .note { color: #666; font-size: 13px; margin: 2px 0 0; }
   #err { color: #b00000; font-size: 15px; margin-top: 18px; }
 
@@ -32,13 +33,54 @@
   .problem input { font-family: inherit; font-size: 44px; width: 190px;
     border: none; border-bottom: 2px solid #000; outline: none; border-radius: 0; }
   .problem input.est { border-bottom-color: #0000cc; }
-  .hint { font-size: 14px; line-height: 18px; color: #666; height: 18px; margin-top: 6px; }
+  .hint { font-size: 14px; line-height: 18px; color: #666; min-height: 18px; }
+  .given { font-size: 22px; line-height: 1.6; min-height: 35px; margin-top: 34px; }
+  .given:empty { min-height: 0; margin-top: 0; }
+  .given:not(:empty) + .problem { margin-top: 12px; }
+  .problem { margin-bottom: 14px; }
+  .problem.mth, .problem.mth input { font-size: 34px; }
+  .problem.mth input { width: 180px; }
+  .problem.mth input.wide { width: 320px; max-width: 100%; }
+  .problem .ask { font-size: 60%; color: #444; }
+  .nb { white-space: nowrap; }
+  .prev { font-size: 20px; line-height: 1.5; min-height: 46px; color: #555; }
+  #reveal { border-left: 3px solid #0000cc; padding: 2px 0 2px 14px; margin: 8px 0 18px; }
+  #reveal .sol { font-size: 28px; line-height: 1.6; }
+  #reveal .why { margin-top: 6px; line-height: 1.45; max-width: 560px; }
+  #reveal button.start { margin-top: 14px; }
+  .keys { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 18px; }
+  .keys button { font-family: inherit; font-size: 16px; min-width: 40px; height: 38px; padding: 0 9px; background: #f3f3f3; color: #000;
+    border: 1px solid #bbb; border-radius: 4px; cursor: pointer; touch-action: manipulation; }
+  .foot { display: flex; gap: 22px; font-size: 14px; }
+  button.link { font: inherit; background: none; border: 0; padding: 0; color: #0000cc; text-decoration: underline; cursor: pointer; }
+
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid #999; }
+  .tabs button { font: inherit; padding: 7px 14px; border: 1px solid transparent; border-bottom: 0; background: none; color: #0000cc; cursor: pointer; }
+  .tabs button[aria-selected=true] { color: #000; font-weight: bold; background: #fff; border-color: #999; margin-bottom: -1px; padding-bottom: 8px; }
+  .pickall { font-size: 14px; color: #555; margin: 12px 0 -8px; }
+  table.cfg td.lft { white-space: nowrap; padding-right: 14px; }
+  table.cfg td.dsc { color: #555; font-size: 14px; }
+
+  /* maths */
+  i { font-family: Georgia, "Times New Roman", serif; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: 74%; line-height: 1.3; margin: 0 .12em; }
+  .fr > span { padding: 0 .25em; white-space: nowrap; }
+  .fr > span:first-child { border-bottom: 1.5px solid currentColor; }
+  .rt { border-top: 1.5px solid currentColor; padding: 0 .1em; }
+  .lim { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1; }
+  .lim > span { font-size: 50%; margin-top: 3px; white-space: nowrap; }
+  .int { display: inline-flex; align-items: center; vertical-align: middle; font-size: 135%; line-height: 1; }
+  .bd { display: inline-flex; flex-direction: column; justify-content: space-between; height: 1.75em; font-size: 42%; line-height: 1; margin-left: .1em; }
+  .bd sup { font-size: 70%; }
+  .sum { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; }
+  .sum > span { font-size: 46%; white-space: nowrap; }
 
   #results h1 { margin-bottom: 8px; }
   #results .big { font-size: 40px; margin: 10px 0 4px; }
   #results table { border-collapse: collapse; margin: 14px 0; }
   #results td { padding: 2px 14px 2px 0; }
   #results td.n { text-align: right; }
+  .miss { font-size: 19px; line-height: 1.5; padding: 7px 0; border-top: 1px solid #ddd; }
 
   @media (max-width: 560px) {
     .wrap { margin: 20px auto; padding: 0 12px; }
@@ -46,6 +88,12 @@
     input.r { width: 36px; }
     .op { padding: 0; }
     .problem, .problem input { font-size: 32px; }
+    .problem.mth, .problem.mth input { font-size: 26px; }
+    .problem.mth input.wide { width: 290px; }
+    .given { font-size: 18px; }
+    .tabs button { padding: 7px 8px; font-size: 15px; }
+    table.cfg td.lft { padding-right: 8px; }
+    table.cfg td.dsc { font-size: 13px; }
   }
 </style>
 </head>
@@ -55,6 +103,15 @@
 <div class="wrap" id="config">
   <h1>Math Trainer</h1>
 
+  <div class="tabs" role="tablist" aria-label="Subject">
+    <button type="button" role="tab" id="tab_arith" aria-selected="true">Arithmetic</button>
+    <button type="button" role="tab" id="tab_alg" aria-selected="false">Algebra</button>
+    <button type="button" role="tab" id="tab_trig" aria-selected="false">Trig</button>
+    <button type="button" role="tab" id="tab_calc" aria-selected="false">Calculus</button>
+  </div>
+  <div class="pickall">Select <button type="button" class="link" id="all">all</button> / <button type="button" class="link" id="none">none</button></div>
+
+  <div id="s_arith">
   <div class="sect">Arithmetic</div>
   <table class="cfg">
     <tr>
@@ -209,7 +266,7 @@
     </tr>
     <tr>
       <td><input type="checkbox" id="en_trg"></td>
-      <td class="lab"><label for="en_trg">Trig</label></td>
+      <td class="lab"><label for="en_trg">Trig decimals</label></td>
       <td><select id="trg_unit" aria-label="Angle unit">
           <option value="rad">radians</option>
           <option value="deg">degrees</option>
@@ -243,6 +300,12 @@
   <div class="note">Estimation, e<sup>x</sup>, ln and trig: land within
     <input class="r2" type="number" id="est_tol" value="10" aria-label="Tolerance percent"> % and press Enter.</div>
 
+  </div>
+  <div id="s_alg" hidden><div id="list_alg"></div></div>
+  <div id="s_trig" hidden><div id="list_trig"></div></div>
+  <div id="s_calc" hidden><div id="list_calc"></div></div>
+  <div class="note" id="howto" hidden>Type answers the way you would write them: <b>sec^2x</b>, <b>e^(3x)/3</b>, <b>sqrt3/2</b>, <b>5pi/6</b>, <b>ln|x|</b>, <b>inf</b>, <b>dne</b>. Any equivalent form counts.</div>
+
   <div class="sect">Session</div>
   <table class="cfg">
     <tr>
@@ -251,6 +314,7 @@
       <td>seconds</td>
     </tr>
   </table>
+  <label><input type="checkbox" id="mixall"> Mix in what is ticked under the other subjects</label>
 
   <div id="err" role="alert"></div>
   <button class="start" id="startBtn">Start</button>
@@ -259,10 +323,19 @@
 <!-- ============ GAME ============ -->
 <div class="wrap" id="game" style="display:none">
   <div class="bar">Seconds left: <b id="timeLeft">0</b> &nbsp;&nbsp; Score: <b id="score">0</b></div>
-  <div class="problem"><span id="prob"></span>
-    <input id="ans" type="text" inputmode="decimal" aria-label="Answer" autocomplete="off" autocorrect="off" spellcheck="false">
-    <div class="hint" id="hint"></div>
+  <div class="given" id="given"></div>
+  <div class="problem" id="pbox"><span id="prob"></span>
+    <span class="nb"><input id="ans" type="text" inputmode="decimal" aria-label="Answer" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"><span id="suf"></span></span>
   </div>
+  <div class="prev" id="prev"></div>
+  <div class="hint" id="hint" role="status"></div>
+  <div id="reveal" hidden>
+    <div class="sol" id="sol"></div>
+    <div class="why" id="why"></div>
+    <button type="button" class="start" id="nextBtn">Next (Enter)</button>
+  </div>
+  <div class="keys" id="keys"></div>
+  <div class="foot"><button type="button" class="link" id="idk">Show answer (Esc)</button> <button type="button" class="link" id="quit">End round</button></div>
 </div>
 
 <!-- ============ RESULTS ============ -->
@@ -271,6 +344,7 @@
   <div class="big">Score: <span id="rScore"></span></div>
   <div id="rRate"></div>
   <table id="rBreak"></table>
+  <div id="rMiss"></div>
   <button class="start" id="againBtn">New game</button>
 </div>
 
@@ -452,7 +526,7 @@ G['e^x & ln'] = function(){
   var n=rand(2,Math.max(3,num('ln_max')));
   return { mode:m, text:'ln '+n, answer:Math.log(n), est:true, tol:tol };
 };
-G.Trig = function(){
+G['Trig decimals'] = function(){
   var u=$('trg_unit').value, full=$('trg_rng').value==='4', deg = u==='deg' || (u==='mix' && Math.random()<0.5);
   var fn, label, ang, v;
   do {                                          // skip zeros and blow-ups: a % tolerance means nothing there
@@ -466,7 +540,7 @@ G.Trig = function(){
     }
     v=Math[fn](ang);
   } while(Math.abs(v)<0.08 || Math.abs(v)>12);
-  return { mode:'Trig', text:fn+' '+label, answer:v, est:true, tol:tolerance(), sign:full };
+  return { mode:'Trig decimals', text:fn+' '+label, answer:v, est:true, tol:tolerance(), sign:full };
 };
 
 G['Solve for x'] = function(){
@@ -522,9 +596,793 @@ G['Fractions & %'] = function(){
   }
 };
 
+// =====================================================================
+// Expressions: one small parser reads your answers, draws the problems
+// and compares the two, so any equivalent form of an answer is accepted.
+// =====================================================================
+var FN = {
+  sin:Math.sin, cos:Math.cos, tan:Math.tan,
+  sec:function(a){ return 1/Math.cos(a); }, csc:function(a){ return 1/Math.sin(a); }, cot:function(a){ return Math.cos(a)/Math.sin(a); },
+  arcsin:Math.asin, arccos:Math.acos, arctan:Math.atan, ln:Math.log
+};
+var WORDS = [['arcsin','fn','arcsin'],['arccos','fn','arccos'],['arctan','fn','arctan'],['asin','fn','arcsin'],['acos','fn','arccos'],['atan','fn','arctan'],
+  ['theta','var','θ'],['sqrt','sqrt'],['sin','fn','sin'],['cos','fn','cos'],['tan','fn','tan'],['sec','fn','sec'],['csc','fn','csc'],['cot','fn','cot'],
+  ['ln','fn','ln'],['pi','pi'],['π','pi'],['√','sqrt'],['e','e'],['x','var','x'],['t','var','t'],['θ','var','θ']];
+function tokenize(s){
+  s=s.toLowerCase().replace(/\s+/g,'').replace(/[−–]/g,'-').replace(/[·×]/g,'*').replace(/÷/g,'/').replace(/²/g,'^2').replace(/³/g,'^3');
+  var out=[];
+  while(s){
+    var m=/^(\d+\.?\d*|\.\d+)/.exec(s), k=null;
+    if(m){ out.push({ t:'num', v:Number(m[0]), s:m[0] }); s=s.slice(m[0].length); continue; }
+    if('+-*/^()|!'.indexOf(s[0])>=0){ out.push({ t:s[0] }); s=s.slice(1); continue; }
+    for(var i=0;i<WORDS.length;i++) if(s.indexOf(WORDS[i][0])===0){ k=WORDS[i]; break; }
+    if(!k) throw new Error('unknown symbol');
+    out.push({ t:k[1], s:k[2] }); s=s.slice(k[0].length);
+  }
+  return out;
+}
+function parse(str){
+  var q=tokenize(str), i=0, bars=0;
+  function peek(){ return q[i] ? q[i].t : ''; }
+  function eat(t){ if(peek()!==t) throw new Error('expected '+t); return q[i++]; }
+  function expr(){
+    var a=term();
+    while(peek()==='+' || peek()==='-'){ var op=q[i++].t; a={ t:op==='+'?'add':'sub', a:a, b:term() }; }
+    return a;
+  }
+  function starts(){ var p=peek(); return ['num','var','e','pi','fn','sqrt','('].indexOf(p)>=0 || (p==='|' && bars===0); }
+  function term(){
+    if(peek()==='-'){ i++; return { t:'neg', a:term() }; }     // -3x^2 is -(3x^2)
+    var a=unary();
+    for(;;){
+      if(peek()==='*'){ i++; a={ t:'mul', a:a, b:unary() }; }
+      else if(peek()==='/'){ i++; a={ t:'div', a:a, b:unary() }; }
+      else if(starts()) a={ t:'mul', a:a, b:power() };
+      else return a;
+    }
+  }
+  function unary(){
+    if(peek()==='-'){ i++; return { t:'neg', a:unary() }; }
+    if(peek()==='+'){ i++; return unary(); }
+    return power();
+  }
+  function power(){
+    var a=atom();
+    if(peek()==='^'){ i++; a={ t:'pow', a:a, b:exponent(constant(a)) }; }
+    return a;
+  }
+  function exponent(greedy){          // e^2x means e^(2x), but x^2x means x^2 * x
+    if(peek()==='-'){ i++; return { t:'neg', a:exponent(greedy) }; }
+    var b=power();
+    if(greedy && (b.t==='num'||b.t==='pi') && peek()==='var') b={ t:'mul', a:b, b:power() };
+    return b;
+  }
+  function group(){ eat('('); var keep=bars; bars=0; var a=expr(); bars=keep; eat(')'); return a; }
+  function atom(){
+    var p=peek(), a;
+    if(p==='num'){ a={ t:'num', v:q[i].v, s:q[i].s }; i++; if(peek()==='!'){ i++; a={ t:'fact', a:a }; } return a; }
+    if(p==='var'){ return { t:'var', s:q[i++].s }; }
+    if(p==='e' || p==='pi'){ i++; return { t:p }; }
+    if(p==='('){ return group(); }
+    if(p==='|'){ i++; bars++; a=expr(); bars--; eat('|'); return { t:'abs', a:a }; }
+    if(p==='sqrt'){ i++; return { t:'sqrt', a: peek()==='(' ? group() : atom() }; }
+    if(p==='fn'){
+      var f=q[i++].s, pw=null;
+      if(peek()==='^'){ i++; pw = peek()==='(' ? group() : (peek()==='-' ? (i++, { t:'neg', a:atom() }) : atom()); }
+      if(pw && pw.t==='neg' && pw.a.v===1 && { sin:1, cos:1, tan:1 }[f]){ f='arc'+f; pw=null; }   // sin^-1
+      if(peek()==='(') a=group();
+      else if(peek()==='|') a=atom();
+      else {                            // sin2x, ln 3, tan x^2
+        if(peek()==='-'){ i++; a={ t:'neg', a:power() }; } else a=power();
+        while(['num','var','pi'].indexOf(peek())>=0) a={ t:'mul', a:a, b:power() };
+      }
+      a={ t:'fn', f:f, a:a };
+      return pw ? { t:'pow', a:a, b:pw } : a;
+    }
+    throw new Error('incomplete');
+  }
+  var r=expr();
+  if(i<q.length) throw new Error('extra');
+  return r;
+}
+function walk(n,f){ if(!n) return; f(n); walk(n.a,f); walk(n.b,f); }
+function some(n,f){ var hit=false; walk(n,function(k){ if(f(k)) hit=true; }); return hit; }
+function constant(n){ return !some(n,function(k){ return k.t==='var'; }); }
+function ev(n,x){
+  switch(n.t){
+    case 'num': return n.v;
+    case 'var': return x;
+    case 'e': return Math.E;
+    case 'pi': return Math.PI;
+    case 'add': return ev(n.a,x)+ev(n.b,x);
+    case 'sub': return ev(n.a,x)-ev(n.b,x);
+    case 'neg': return -ev(n.a,x);
+    case 'mul': return ev(n.a,x)*ev(n.b,x);
+    case 'div': return ev(n.a,x)/ev(n.b,x);
+    case 'pow': return Math.pow(ev(n.a,x),ev(n.b,x));
+    case 'sqrt': return Math.sqrt(ev(n.a,x));
+    case 'abs': return Math.abs(ev(n.a,x));
+    case 'fact': var v=1; for(var i=2;i<=n.a.v;i++) v*=i; return v;
+    case 'fn': return FN[n.f](ev(n.a,x));
+  }
+}
+// ---------- drawing ----------
+function frac(a,b){ return '<span class="fr"><span>'+a+'</span><span>'+b+'</span></span>'; }
+var PREC={ add:1, sub:1, neg:1, mul:2, div:2, pow:3 };
+function prec(n){ return PREC[n.t] || 4; }
+function leads(n){ while(n.t==='mul'||n.t==='pow'||n.t==='div') n=n.a; return n.t; }
+function draws(n,flat){                 // flat: write a/b on one line (exponents, arguments, inside fractions)
+  function w(k,min){ var s=draws(k,flat); return prec(k)<min || (k.t==='div' && !flat && min>2) ? '('+s+')' : s; }
+  switch(n.t){
+    case 'num': return n.s;
+    case 'var': return '<i>'+n.s+'</i>';
+    case 'e': return '<i>e</i>';
+    case 'pi': return 'π';
+    case 'add': return draws(n.a,flat)+' + '+w(n.b, n.b.t==='neg'?2:1);
+    case 'sub': return draws(n.a,flat)+' − '+w(n.b,2);
+    case 'neg': return '−'+w(n.a,2);
+    case 'mul':
+      var L=w(n.a,2), r=w(n.b,2), lead=leads(n.b), tail=n.a;
+      while(tail.t==='mul') tail=tail.b;
+      if(tail.t==='pow' && tail.a.t==='fn') tail=tail.a;
+      var sep = lead==='num' || lead==='fact' || (flat && (n.a.t==='div'||n.b.t==='div')) || (tail.t==='fn' && lead!=='fn' && r[0]!=='(') ? ' · '
+              : (tail.t==='fn' || lead==='fn') ? '&thinsp;' : '';
+      return L+sep+r;
+    case 'div': return flat ? w(n.a,2)+'/'+w(n.b,3) : frac(draws(n.a,true),draws(n.b,true));
+    case 'pow':
+      var ex='<sup>'+draws(n.b,true)+'</sup>';
+      if(n.a.t==='fn') return n.a.f+ex+'&thinsp;'+arg(n.a.a);
+      return w(n.a,4)+ex;
+    case 'sqrt': return '√<span class="rt">'+draws(n.a,true)+'</span>';
+    case 'abs': return '|'+draws(n.a,true)+'|';
+    case 'fact': return draws(n.a)+'!';
+    case 'fn': return n.f+(simple(n.a)?'&thinsp;':'')+arg(n.a);
+  }
+}
+function simple(a){ return a.t==='var'||a.t==='num'||a.t==='pi'||a.t==='abs'||(a.t==='mul' && a.a.t==='num' && a.b.t==='var'); }
+function arg(a){ return simple(a) ? draws(a,true) : '('+draws(a,true)+')'; }
+function m(s){ return draws(parse(s)); }
+function mf(s){ return draws(parse(s),true); }
+function answerHTML(s){ return s==='inf' ? '∞' : s==='-inf' ? '−∞' : s==='dne' ? 'does not exist' : m(s); }
+
+// ---------- checking ----------
+function close(a,b){ return Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b)); }
+var PTS=[0.12,0.37,0.83,1.21,1.94,2.7,3.6,-0.45,-1.3,-2.2];
+var EXTREME={ 'inf':'inf','+inf':'inf','infinity':'inf','∞':'inf','oo':'inf','+∞':'inf','-inf':'-inf','-infinity':'-inf','-∞':'-inf','-oo':'-inf',
+  'dne':'dne','undefined':'dne','und':'dne','diverges':'dne','div':'dne' };
+var TRIGS=['sin','cos','tan','sec','csc','cot','arcsin','arccos','arctan'];
+// returns 'yes', 'no', 'partial' (not a finished expression) or a message about the form
+function judge(p,raw,submitted){
+  var s=raw.trim().toLowerCase().replace(/\s+/g,'').replace(/[−–]/g,'-');
+  if(p.kind==='anti') s=s.replace(/\+c$/,'');
+  if(!s) return 'partial';
+  if(EXTREME[s]){
+    if(!submitted && /^[+-]?(inf|und|div)$/.test(s)) return 'partial';      // could still be typing the long word
+    if(p.diverges && EXTREME[s]!=='-inf') return 'yes';
+    return EXTREME[s]===p.ans ? 'yes' : 'no';
+  }
+  var n;
+  try { n=parse(s); } catch(e){
+    if(!submitted) return 'partial';
+    try { n=parse(s+new Array((s.split('(').length-s.split(')').length)+1).join(')')); } catch(e2){ return 'partial'; }
+  }
+  if(p.ans==='inf'||p.ans==='-inf'||p.ans==='dne') return 'no';
+  var A=parse(p.ans), i, a, b;
+  if(p.kind==='num'){
+    if(!constant(n) || !close(ev(n,0),ev(A,0))) return 'no';
+    var plain=function(k){ return ['num','neg','div'].indexOf(k.t)<0; };       // no leaving the arithmetic undone
+    if(some(n,function(k){ return k.t==='fn' && TRIGS.indexOf(k.f)>=0; }) || (!some(A,plain) && some(n,plain))) return 'Right, but work out the value.';
+    return 'yes';
+  }
+  var seen=0, c=null, lost=false;
+  for(i=0;i<PTS.length;i++){
+    a=ev(A,PTS[i]); b=ev(n,PTS[i]);
+    if(!isFinite(a)) continue;
+    if(!isFinite(b)){ lost=true; continue; }
+    if(p.kind==='anti'){ if(c===null) c=b-a; else if(!close(b-a-c+a,a)) return 'no'; }
+    else if(!close(a,b)) return 'no';
+    seen++;
+  }
+  if(seen<3) return 'no';
+  if(lost) return some(A,function(k){ return k.t==='abs'; }) ? 'Almost: the log needs an absolute value.' : 'no';
+  var f=p.form||{};
+  if(f.one && some(n,function(k){ return k.t==='add'||k.t==='sub'; })) return 'Right, but write it as a single term.';
+  if(f.argx && some(n,function(k){ return k.t==='fn' && k.a.t!=='var'; })) return 'Right, but use only functions of plain x.';
+  if(f.only && some(n,function(k){ return k.t==='fn' && f.only.indexOf(k.f)<0; })) return 'Right, but use only '+f.only.join(' and ')+'.';
+  if(f.noSq && some(n,function(k){ return k.t==='pow'; })) return 'Right, but write it without squares.';
+  if(f.noDiv && some(n,function(k){ return k.t==='div'; })) return 'Right, but simplify it fully.';
+  if(f.factored && (n.t==='add' || n.t==='sub' || some(n,function(k){ return k.t==='pow' && k.a.t==='var'; }))) return 'Right, but factor it completely.';
+  return 'yes';
+}
+
+// ---------- building blocks ----------
+function nz(a,b){ var v; do { v=rand(a,b); } while(v===0); return v; }
+function fs(n,d){ if(d<0){ n=-n; d=-d; } var g=gcd(Math.abs(n),d)||1; n/=g; d/=g; return d===1 ? String(n) : n+'/'+d; }
+function co(n,d){ var s=fs(n,d||1); return s==='1' ? '' : s==='-1' ? '-' : s.indexOf('/')>0 ? '('+s+')' : s; }   // coefficient
+function poly(c,v){                     // [3,-2,5] -> 3x^2-2x+5
+  v=v||'x'; var out='';
+  c.forEach(function(a,i){
+    var k=c.length-1-i; if(!a) return;
+    out += (a<0 ? '-' : out ? '+' : '') + (Math.abs(a)===1 && k ? '' : Math.abs(a)) + (k>1 ? v+'^'+k : k ? v : '');
+  });
+  return out||'0';
+}
+function pv(c,x){ return c.reduce(function(s,a){ return s*x+a; },0); }
+function dpoly(c){ return c.slice(0,-1).map(function(a,i){ return a*(c.length-1-i); }); }
+function lin(a){ return poly([1,-a]); }                     // x - a
+function xp(k){ return k===1 ? 'x' : 'x^'+k; }
+function root(n){ var r=Math.round(Math.sqrt(n)); return r*r===n ? String(r) : 'sqrt('+n+')'; }
+function ang(k,d){ var g=gcd(Math.abs(k),d)||1; k/=g; d/=g; return k===0 ? '0' : co(k)+'pi'+(d===1?'':'/'+d); }
+var EXACT=['0','1/2','sqrt(2)/2','sqrt(3)/2','1','sqrt(3)','sqrt(3)/3','2','sqrt(2)','2sqrt(3)/3'];
+function exact(v){
+  if(!isFinite(v) || Math.abs(v)>1e9) return 'dne';
+  for(var i=0;i<EXACT.length;i++) if(Math.abs(Math.abs(v)-ev(parse(EXACT[i]),0))<1e-9) return (v<-1e-9?'-':'')+EXACT[i];
+}
+function lim(to,f,v){ return '<span class="lim">lim<span>'+(v||'x')+' → '+to+'</span></span> '+f; }
+function dd(f,v){ return frac('<i>d</i>','<i>d'+(v||'x')+'</i>')+' ['+f+']'; }
+function integ(f,a,b,v){
+  return '<span class="int">∫'+(a===undefined?'':'<span class="bd"><span>'+b+'</span><span>'+a+'</span></span>')+'</span> '+f+' <i>d'+(v||'x')+'</i>';
+}
+function sum(f,from){ return '<span class="sum"><span>∞</span>Σ<span><i>n</i> = '+from+'</span></span> '+f; }
+function Q(text,kind,ans,why,o){
+  var p={ text:text, kind:kind, ans:String(ans), why:why }; for(var k in (o||{})) p[k]=o[k];
+  p.text=minus(p.text); if(p.given) p.given=minus(p.given);
+  return p;
+}
+function minus(s){ return s.replace(/-(?=\d)/g,'\u2212').replace(/\+ \u2212(?=\d)/g,'\u2212 '); }
+// src keeps the maths behind a problem, so it can be checked by other software
+function qLim(to,f,ans,why,o){
+  o=o||{}; var t = to==='inf'?'∞' : to==='-inf'?'−∞' : mf(String(to))+(o.side?'<sup>'+(o.side==='-'?'−':'+')+'</sup>':'');
+  return Q(lim(t,m(f)),'num',ans,why,{ src:{ op:'lim', f:f, to:String(to), side:o.side||'' } });
+}
+function qD(f,ans,why){ return Q(dd(m(f)),'fn',ans,why,{ src:{ op:'diff', f:f } }); }
+function qA(f,ans,why){ return Q(integ(m(f)),'anti',ans,why,{ src:{ op:'anti', f:f } }); }
+function qI(f,a,b,ans,why,o){
+  var q=Q(integ(m(f), a==='-inf'?'−∞':mf(a), b==='inf'?'∞':mf(b)),'num',ans,why,o);
+  q.src={ op:'int', f:f, a:a, b:b }; return q;
+}
+function any(){ return pick(arguments)(); }                 // pick one variant and run it
+function eqn(s){ return '<i>'+s+'</i>'; }
+var F='<i>f</i>', GG='<i>g</i>', X='<i>x</i>', PR='′';
+
+// =====================================================================
+// ALGEBRA
+// =====================================================================
+G['Exponent rules'] = function(){
+  var b=rand(2,5), a=b+pick([-1,1,2,3]), r=pick([2,3]), rt=function(s){ return (r===3?'∛':'√')+'<span class="rt">'+s+'</span>'; };
+  var xa='<i>x</i><sup>'+a+'</sup>', xb='<i>x</i><sup>'+b+'</sup>';
+  var c=pick([
+    [xa+' · '+xb, a+b, 1, 'Multiplying the same base adds exponents.'],
+    [frac(xa,xb), a-b, 1, 'Dividing the same base subtracts: top minus bottom.'],
+    ['('+xa+')<sup>'+b+'</sup>', a*b, 1, 'A power of a power multiplies exponents.'],
+    [frac('1',xa), -a, 1, 'Moving a power across the fraction bar flips its sign.'],
+    [rt(xa), a, r, 'The root is the denominator of the exponent, the power is the numerator.'],
+    [frac('1',rt(xa)), -a, r, 'Root goes to the denominator, and being under the bar makes it negative.'],
+    [xa+' '+rt(X), a*r+1, r, 'Write the root as a fraction power, then add exponents.'],
+    [frac(xa,rt(X)), a*r-1, r, 'Write the root as a fraction power, then subtract exponents.']
+  ]);
+  return Q(c[0]+' = '+X+'<sup><i>n</i></sup>, &nbsp;<i>n</i>','num',fs(c[1],c[2]),c[3]);
+};
+G['Rational powers'] = function(){
+  var r=pick([2,2,3,3,4]), b=r===2?rand(2,10):r===3?rand(2,5):rand(2,3), p=pick(b>5?[1,-1,3]:[1,2,3,-1,-2,-3].filter(function(k){ return k%r!==0 && gcd(Math.abs(k),r)===1; }));
+  var N=Math.pow(b,r), v=Math.pow(b,Math.abs(p));
+  return Q(m(N+'^('+p+'/'+r+')'),'num',p>0?v:'1/'+v,'Take the root first (it keeps numbers small), then the power; a negative exponent means reciprocal.');
+};
+G['Factoring'] = function(){
+  var a=nz(-9,9), b=nz(-9,9), k=rand(2,9), h='<span class="ask">Factor</span> ';
+  return any(
+    function(){ return Q(h+m(poly([1,a+b,a*b])),'fn','('+poly([1,a])+')('+poly([1,b])+')','Find two numbers whose product is the constant and whose sum is the middle coefficient.',{ form:{ factored:1 } }); },
+    function(){ var c=rand(2,4); while(gcd(c,Math.abs(a))>1) a=nz(-9,9); return Q(h+m(poly([c,c*b+a,a*b])),'fn','('+poly([c,a])+')('+poly([1,b])+')','Split the middle term using two numbers that multiply to (first)(last).',{ form:{ factored:1 } }); },
+    function(){ var c=pick([1,1,2,3]), j=k; while(gcd(c,j)>1) j=rand(2,9); return Q(h+m(poly([c*c,0,-j*j])),'fn','('+poly([c,-j])+')('+poly([c,j])+')','A difference of squares splits into (root − root)(root + root).',{ form:{ factored:1 } }); },
+    function(){ return Q(h+m(poly([1,0,-k*k,0])),'fn','x(x-'+k+')(x+'+k+')','Pull out the common x first, then look at what is left.',{ form:{ factored:1 } }); },
+    function(){ return Q(h+m(poly([1,a,0])),'fn','x('+poly([1,a])+')','Both terms share an x. Dividing it away instead would lose a root.',{ form:{ factored:1 } }); }
+  );
+};
+G['Quadratics'] = function(){
+  return any(
+    function(){ var a=nz(-9,9), b; do { b=nz(-9,9); } while(b===a);
+      return Q(m(poly([1,-a-b,a*b]))+' = 0, &nbsp;larger '+X,'num',Math.max(a,b),'Factor, then set each factor to zero. The root has the opposite sign to the number in its factor.'); },
+    function(){ var h=nz(-5,5), d=pick([2,3,5,6,7]);
+      return Q(m(poly([1,-2*h,h*h-d]))+' = 0, &nbsp;larger '+X,'num',h+'+sqrt('+d+')','It does not factor, so complete the square: (x − h)² = d gives x = h ± √d.'); }
+  );
+};
+G['Complete the square'] = function(){
+  var h=nz(-8,8), k=nz(-12,12);
+  return Q(m(poly([1,2*h,h*h+k]))+' = ('+m(poly([1,h]))+')<sup>2</sup> + <i>k</i>, &nbsp;<i>k</i>','num',k,'Squaring (x + h) creates an extra h², so k is the constant minus h².');
+};
+G['Simplify fractions'] = function(){
+  var a=rand(1,7), b=nz(-7,7), p=rand(1,6), q=rand(1,6);
+  while(b===-a) b=nz(-7,7);
+  return any(
+    function(){ return Q(m('('+poly([1,b-a,-a*b])+')/('+lin(a)+')'),'fn',poly([1,b]),'The bottom is a factor of the top; cancel factors, never terms.',{ form:{ noDiv:1 } }); },
+    function(){ return Q(m(p+'/x')+' + '+m(q+'/('+poly([1,a])+')')+' = '+frac('?',X+'('+m(poly([1,a]))+')')+', &nbsp;?','fn',poly([p+q,p*a]),'Multiply each top by the factor its own denominator is missing, then add.',{ form:{ noDiv:1 } }); },
+    function(){ return Q(frac(mf('1/x')+' − '+mf('1/'+(a+1)),m(lin(a+1))),'fn','-1/('+(a+1)+'x)','Combine the small fractions first. The top becomes −(x − a), which cancels the bottom.',{ form:{ one:1 } }); },
+    function(){ return Q('('+X+' + <i>h</i>)<sup>2</sup> − '+X+'<sup>2</sup> = <i>h</i>(? + <i>h</i>), &nbsp;?','fn','2x','Expanding leaves 2xh + h². That 2x is why the derivative of x² is 2x.'); }
+  );
+};
+G['Logs & e'] = function(){
+  var b=pick([2,3,5]), k=rand(2,4), a=rand(2,6), c=rand(2,9);
+  return any(
+    function(){ return Q(m('ln('+Math.pow(b,k)+')')+' = <i>k</i> ln '+b+', &nbsp;<i>k</i>','num',k,'An exponent inside a log comes out front as a multiplier.'); },
+    function(){ return Q('<i>e</i><sup>'+k+' ln '+b+'</sup>','num',Math.pow(b,k),'Move the multiplier inside as a power; then e and ln undo each other.'); },
+    function(){ return Q(m('ln(1/e^'+a+')'),'num',-a,'ln asks: e to what power? Here the power is negative.'); },
+    function(){ return Q(m('e^('+a+'x)')+' = '+c+', &nbsp;'+X,'num','ln('+c+')/'+a,'Take ln of both sides to bring the exponent down, then divide.'); },
+    function(){ return Q(m('ln(x)')+' = '+a+', &nbsp;'+X,'num','e^'+a,'ln x = a means x = e<sup>a</sup>.'); },
+    function(){ var u=rand(2,6), v=rand(2,6); return Q('ln '+u+' + ln '+v+' = ln <i>k</i>, &nbsp;<i>k</i>','num',u*v,'Adding logs multiplies what is inside.'); },
+    function(){ var u=rand(2,9), v=rand(2,5); return Q('ln '+(u*v)+' − ln '+v+' = ln <i>k</i>, &nbsp;<i>k</i>','num',u,'Subtracting logs divides what is inside.'); }
+  );
+};
+G['Functions & lines'] = function(){
+  var a=nz(-3,3), b=nz(-6,6), c=nz(-9,9), x=nz(-4,4), s=nz(-5,5), y=nz(-9,9);
+  return any(
+    function(){ var f=[a,b,c]; return Q(F+'('+x+')','num',pv(f,x),'Put the input in parentheses everywhere x appears, especially when it is negative.',{ given:F+'('+X+') = '+m(poly(f)) }); },
+    function(){ var f=[1,0,c], g=[a,b]; return Q(F+'('+GG+'('+x+'))','num',pv(f,pv(g,x)),'Work from the inside out: find g first, then feed it to f.',{ given:F+'('+X+') = '+m(poly(f))+', &nbsp;'+GG+'('+X+') = '+m(poly(g)) }); },
+    function(){ var d=nz(1,6); return Q('slope','num',s,'Change in y over change in x, subtracting in the same order on top and bottom.',{ given:'('+x+', '+y+') and ('+(x+d)+', '+(y+s*d)+')' }); },
+    function(){ var d=nz(-4,4); return Q('<i>y</i> at '+X+' = '+(x+d),'num',y+s*d,'y = y₁ + m(x − x₁): start at the known y and add slope times the step. Every tangent-line problem is this.',{ given:'line through ('+x+', '+y+') with slope '+s }); }
+  );
+};
+
+// =====================================================================
+// TRIG
+// =====================================================================
+var DENS=[[1,6],[1,4],[1,3],[1,2],[2,3],[3,4],[5,6],[1,1],[7,6],[5,4],[4,3],[3,2],[5,3],[7,4],[11,6],[0,1]];
+function circle(full){ return pick(full ? DENS : DENS.slice(0,4).concat([[0,1]])); }
+G['Unit circle'] = function(){
+  var k=circle($('uc_rng').value==='4'), f=pick($('uc_fn').value==='6' ? ['sin','cos','tan','sec','csc','cot'] : ['sin','cos','tan']);
+  var u=$('uc_unit').value, deg = u==='deg' || (u==='mix' && Math.random()<0.5), v=FN[f](k[0]*Math.PI/k[1]);
+  if(Math.abs(v)<1e-12) v=0;
+  var zero = { tan:'cos', sec:'cos', csc:'sin', cot:'sin' }[f];
+  return Q(deg ? f+' '+(180*k[0]/k[1])+'°' : m(f+'('+ang(k[0],k[1])+')'),'num',exact(v),
+    exact(v)==='dne' ? f+' divides by '+zero+', which is 0 here.' : 'cos is the x-coordinate and sin is the y-coordinate. The reference angle gives the size, the quadrant gives the sign.',
+    { src:deg?null:{ op:'val', f:f+'('+ang(k[0],k[1])+')' } });
+};
+G['Inverse trig'] = function(){
+  var f=pick(['arcsin','arccos','arctan']), k;
+  do { k=pick(DENS); } while(k[0]/k[1]>1 || (f!=='arccos' && k[0]/k[1]>0.5) || (f==='arctan' && k[0]/k[1]===0.5));
+  var s = f!=='arccos' && k[0] ? pick([1,-1]) : 1, v=exact(FN[f.slice(3)](s*k[0]*Math.PI/k[1]));
+  return Q(m(f+'('+v+')'),'num',ang(s*k[0],k[1]),f==='arccos' ? 'arccos only returns angles from 0 to π, so a negative input lands in quadrant II.' : f+' only returns angles from −π/2 to π/2, so a negative input gives a negative angle.',{ src:{ op:'val', f:f+'('+v+')' } });
+};
+G['Find the angle'] = function(){
+  var k; do { k=pick(DENS); } while(k[1]<3);
+  var f=pick(['sin','cos','tan']), r=k[0]/k[1], quad=r<0.5?'I':r<1?'II':r<1.5?'III':'IV';
+  return Q(m(f+'(x)')+' = '+m(exact(FN[f](k[0]*Math.PI/k[1])))+', &nbsp;'+X,'num',ang(k[0],k[1]),'Find the reference angle from the size, then place it in the quadrant you were given.',{ given:'quadrant '+quad+', &nbsp;0 ≤ '+X+' &lt; 2π' });
+};
+G['Degrees & radians'] = function(){
+  var d=pick([15,30,36,45,60,75,90,120,135,150,180,210,225,240,270,300,315,330,360]), g=gcd(d,180);
+  return Math.random()<0.5 ? Q(d+'° in radians','num',ang(d/g,180/g),'Multiply by π/180, since 180° is π.') : Q(m(ang(d/g,180/g))+' in degrees','num',d,'Replace π with 180.');
+};
+G['One ratio to another'] = function(){
+  var t=pick([[3,4,5],[4,3,5],[5,12,13],[12,5,13],[8,15,17],[15,8,17]]), q=rand(1,4), y=q<3?t[0]:-t[0], x=(q===1||q===4)?t[1]:-t[1], r=t[2];
+  var R={ sin:[y,r], cos:[x,r], tan:[y,x], sec:[r,x], csc:[r,y], cot:[x,y] }, a=pick(['sin','cos','tan']), b;
+  do { b=pick(Object.keys(R)); } while(b===a);
+  return Q(b+' <i>θ</i>','num',fs(R[b][0],R[b][1]),'Draw the right triangle, get the missing side from a² + b² = c², then take signs from the quadrant.',
+    { given:a+' <i>θ</i> = '+m(fs(R[a][0],R[a][1]))+', &nbsp;quadrant '+['I','II','III','IV'][q-1] });
+};
+var ID_SQ='Every Pythagorean identity is sin² + cos² = 1, divided by cos² or sin².', ID_2='Double angle: it comes from the sum formula with both angles equal.',
+    ID_PR='This trades a square for a double angle, which is how you integrate sin² and cos².', ID_EO='cos is even (mirror across the y-axis); sin and tan are odd.', ID_SH='Picture the point on the circle: half a turn negates both coordinates, and π/2 − x swaps sin and cos.';
+var IDENT=[
+  ['sin^2(x)+cos^2(x)','1',{ one:1 },'',ID_SQ],['1-sin^2(x)','cos^2(x)',{ one:1 },'',ID_SQ],['1-cos^2(x)','sin^2(x)',{ one:1 },'',ID_SQ],
+  ['1+tan^2(x)','sec^2(x)',{ one:1 },'',ID_SQ],['sec^2(x)-1','tan^2(x)',{ one:1 },'',ID_SQ],['1+cot^2(x)','csc^2(x)',{ one:1 },'',ID_SQ],
+  ['csc^2(x)-1','cot^2(x)',{ one:1 },'',ID_SQ],['sec^2(x)-tan^2(x)','1',{ one:1 },'',ID_SQ],
+  ['sin(2x)','2sin(x)cos(x)',{ argx:1 },'in terms of x, not 2x',ID_2],['2sin(x)cos(x)','sin(2x)',{ one:1, only:['sin'] },'as one function',ID_2],
+  ['cos^2(x)-sin^2(x)','cos(2x)',{ one:1 },'as one function',ID_2],['cos(2x)','1-2sin^2(x)',{ argx:1, only:['sin'] },'using only sin x',ID_2],
+  ['cos(2x)','2cos^2(x)-1',{ argx:1, only:['cos'] },'using only cos x',ID_2],
+  ['sin^2(x)','(1-cos(2x))/2',{ noSq:1, only:['cos'] },'without squares, using cos 2x',ID_PR],['cos^2(x)','(1+cos(2x))/2',{ noSq:1, only:['cos'] },'without squares, using cos 2x',ID_PR],
+  ['sin(x)/cos(x)','tan(x)',{ only:['tan'] },'as one function','Slope of the radius: rise over run.'],['cos(x)/sin(x)','cot(x)',{ only:['cot'] },'as one function','The reciprocal of tan.'],
+  ['1/cos(x)','sec(x)',{ only:['sec'] },'as one function','sec goes with cos: each pair has one "co".'],['1/sin(x)','csc(x)',{ only:['csc'] },'as one function','csc goes with sin: each pair has one "co".'],
+  ['tan(x)cos(x)','sin(x)',{ only:['sin'] },'as one function','Rewrite tan as sin/cos and cancel.'],['tan(x)csc(x)','sec(x)',{ only:['sec'] },'as one function','Rewrite everything in sin and cos, then cancel.'],
+  ['sin(-x)','-sin(x)',{ argx:1 },'in terms of x',ID_EO],['cos(-x)','cos(x)',{ argx:1 },'in terms of x',ID_EO],['tan(-x)','-tan(x)',{ argx:1 },'in terms of x',ID_EO],
+  ['sin(pi/2-x)','cos(x)',{ argx:1 },'in terms of x',ID_SH],['cos(pi/2-x)','sin(x)',{ argx:1 },'in terms of x',ID_SH],
+  ['sin(x+pi)','-sin(x)',{ argx:1 },'in terms of x',ID_SH],['cos(x+pi)','-cos(x)',{ argx:1 },'in terms of x',ID_SH],['sin(pi-x)','sin(x)',{ argx:1 },'in terms of x',ID_SH]
+];
+G['Identities'] = function(){
+  var d=pick(IDENT);
+  return Q(m(d[0]),'fn',d[1],d[4],{ form:d[2], given:d[3]||'as a single term', src:{ op:'same', f:d[0] } });
+};
+G['Sum & difference'] = function(){
+  var a=pick([[1,3],[1,6]]), b=[1,4], f=pick(['sin','cos']), s=pick([1,-1]), x=Math.PI/a[1], y=Math.PI/4*s;
+  var ra=a[1]===3, p=f==='sin' ? (ra?['sqrt(6)','sqrt(2)',s]:['sqrt(2)','sqrt(6)',s]) : (ra?['sqrt(2)','sqrt(6)',-s]:['sqrt(6)','sqrt(2)',-s]);
+  return Q(f+'('+mf('pi/'+a[1])+(s>0?' + ':' − ')+mf('pi/4')+')','num','('+p[0]+(p[2]>0?'+':'-')+p[1]+')/4',
+    f==='sin' ? 'sin(a ± b) = sin a cos b ± cos a sin b: it mixes the functions and keeps the sign.' : 'cos(a ± b) = cos a cos b ∓ sin a sin b: it pairs like with like and flips the sign.',
+    { src:{ op:'val', f:f+'(pi/'+a[1]+(s>0?'+':'-')+'pi/4)' } });
+};
+G['Waves'] = function(){
+  var A=nz(-6,6), b=pick([2,3,4,6]), half=Math.random()<0.4, d=nz(-5,5), f=pick(['sin','cos']), ar=half?'x/'+b:b+'x', g={ given:'<i>y</i> = '+m(co(A)+f+'('+ar+')'+(d>0?'+':'')+d) };
+  return any(
+    function(){ return Q('period','num',half?ang(2*b,1):ang(2,b),'Period = 2π divided by the coefficient of x: a bigger coefficient means a faster, shorter wave.',g); },
+    function(){ return Q('amplitude','num',Math.abs(A),'Amplitude is a distance from the midline, so it is never negative.',g); },
+    function(){ return Q('maximum <i>y</i>','num',d+Math.abs(A),'Midline plus amplitude.',g); },
+    function(){ return Q('period','num',half?ang(b,1):ang(1,b),'tan repeats every π, not 2π, so divide π by the coefficient.',{ given:'<i>y</i> = '+m('tan('+ar+')') }); }
+  );
+};
+G['Polar coordinates'] = function(){
+  var k; do { k=pick(DENS); } while(k[1]===1 || k[1]===2);
+  var r=2*rand(1,4), t=k[0]*Math.PI/k[1], c=exact(Math.cos(t)), s=exact(Math.sin(t)), point='(<i>r</i>, <i>θ</i>) = ('+r+', '+mf(ang(k[0],k[1]))+')', xy='('+X+', <i>y</i>) = ('+mf(scale(r,c))+', '+mf(scale(r,s))+')';
+  return any(
+    function(){ return Q(X,'num',scale(r,c),'x = r cos θ: the horizontal part of the radius.',{ given:point }); },
+    function(){ return Q('<i>y</i>','num',scale(r,s),'y = r sin θ: the vertical part of the radius.',{ given:point }); },
+    function(){ return Q('<i>r</i>','num',r,'r² = x² + y².',{ given:xy+', &nbsp;<i>r</i> &gt; 0' }); },
+    function(){ return Q('<i>θ</i>','num',ang(k[0],k[1]),'tan θ = y/x gives the reference angle; the signs of x and y give the quadrant.',{ given:xy+', &nbsp;0 ≤ <i>θ</i> &lt; 2π' }); }
+  );
+};
+function scale(r,e){                    // r times one of the exact values, tidied
+  var neg=e[0]==='-'; if(neg) e=e.slice(1);
+  var o = e==='1/2' ? String(r/2) : e==='0' ? '0' : e==='1' ? String(r) : co(r/2)+e.replace('/2','');
+  return (neg?'-':'')+o;
+}
+
+// =====================================================================
+// CALCULUS: limits
+// =====================================================================
+G['Limits: algebra'] = function(){
+  var a=nz(-6,6), b=nz(-6,6), k=rand(2,6);
+  while(b===-a) b=nz(-6,6);
+  return any(
+    function(){ return qLim(a,'('+poly([1,b-a,-a*b])+')/('+lin(a)+')',a+b,'0/0 means a hidden common factor. Cancel x − a, then plug in.'); },
+    function(){ return qLim(k,'('+lin(k)+')/('+poly([1,0,-k*k])+')','1/'+2*k,'The bottom is a difference of squares; cancelling leaves 1/(x + a).'); },
+    function(){ return qLim(0,'(sqrt(x+'+k*k+')-'+k+')/x','1/'+2*k,'Multiply by the conjugate: the root disappears and the x cancels.'); },
+    function(){ return qLim(0,'((x+'+k+')^2-'+k*k+')/x',2*k,'This is the definition of the derivative of x² at that number.'); },
+    function(){ return qLim(k,'(1/x-1/'+k+')/('+lin(k)+')','-1/'+k*k,'This is the definition of the derivative of 1/x, which is −1/x².'); },
+    function(){ return qLim(k,'(x^3-'+k*k*k+')/('+lin(k)+')',3*k*k,'This is the definition of the derivative of x³, which is 3x².'); }
+  );
+};
+G['Limits: trig'] = function(){
+  var a=rand(2,7), b=rand(2,7), w='sin u and u are interchangeable near 0, so only the coefficients survive.';
+  return any(
+    function(){ return qLim(0,'sin('+a+'x)/('+b+'x)',fs(a,b),w); },
+    function(){ return qLim(0,'tan('+a+'x)/('+b+'x)',fs(a,b),'tan u behaves like u near 0, just like sin u.'); },
+    function(){ return qLim(0,'sin('+a+'x)/sin('+b+'x)',fs(a,b),w); },
+    function(){ return qLim(0,'x/sin('+a+'x)','1/'+a,w); },
+    function(){ return qLim(0,'sin^2('+a+'x)/x^2',a*a,w+' Here that happens twice.'); },
+    function(){ return qLim(0,'(1-cos('+a+'x))/x^2',fs(a*a,2),'1 − cos u behaves like u²/2 near 0.'); },
+    function(){ return qLim(0,'(1-cos('+a+'x))/x',0,'1 − cos u shrinks like u², faster than the x underneath.'); }
+  );
+};
+G['Limits: infinity & sides'] = function(){
+  var a=rand(2,7), b=rand(2,7), c=nz(-6,6), k=nz(-5,5), s=pick([1,-1]), to=pick(['inf','-inf']), A=nz(-7,7), side=pick(['+','-']);
+  return any(
+    function(){ return qLim(to,'('+poly([A,c,1])+')/('+poly([b,0,k])+')',fs(A,b),'Same degree top and bottom: only the leading coefficients matter.'); },
+    function(){ return qLim(to,'('+poly([A,c])+')/('+poly([b,0,k*k])+')',0,'The bottom has the higher degree, so it wins.'); },
+    function(){ return qLim(to,'('+poly([A,0,c])+')/('+poly([b,k])+')',(A>0)===(to==='inf')?'inf':'-inf','The top wins. It behaves like (A/b)x, so check the sign of that at this end.'); },
+    function(){ return qLim(to,'sqrt('+poly([a*a,c,0])+')/('+poly([b,1])+')',(to==='inf'?'':'-')+fs(a,b),'√(x²) is |x|, which equals −x on the negative side. That flips the sign.'); },
+    function(){ return qLim('inf',pick(['ln(x)/x','x^2/e^x','x^3/e^x','ln(x)/sqrt(x)']),0,'Growth order: logs lose to powers, and powers lose to exponentials.'); },
+    function(){ return qLim(to,'arctan(x)',(to==='inf'?'':'-')+'pi/2','arctan levels off at ±π/2, where tan blows up.'); },
+    function(){ return qLim(k,(s>0?'1':'-1')+'/('+lin(k)+')',(s>0)===(side==='+')?'inf':'-inf','The bottom goes to 0; its sign on this side decides between ∞ and −∞.',{ side:side }); },
+    function(){ return qLim(k,'1/('+lin(k)+')^2','inf','A square is positive on both sides, so both sides go up.'); },
+    function(){ return qLim(k,'|'+lin(k)+'|/('+lin(k)+')',side==='+'?1:-1,'Right of the corner |u| = u; left of it |u| = −u.',{ side:side }); },
+    function(){ return qLim(k,pick(['|'+lin(k)+'|/('+lin(k)+')','1/('+lin(k)+')']),'dne','The two sides disagree, so there is no single limit.'); }
+  );
+};
+G['Asymptotes'] = function(){
+  var a=nz(-6,6), b=nz(-6,6), r=nz(-9,9), A=nz(-7,7), B=rand(2,6), k=nz(-6,6);
+  while(b===a) b=nz(-6,6);
+  return any(
+    function(){ return Q('slant asymptote, &nbsp;<i>y</i>','fn',poly([1,b]),'Divide. The quotient is the asymptote, because the remainder term dies at infinity.',{ given:'<i>y</i> = '+m('('+poly([1,a+b,a*b+r])+')/('+poly([1,a])+')') }); },
+    function(){ return Q('horizontal asymptote, &nbsp;<i>y</i>','num',fs(A,B),'It is the limit at infinity: the ratio of leading coefficients.',{ given:'<i>y</i> = '+m('('+poly([A,k,0])+')/('+poly([B,0,1])+')') }); },
+    function(){ return Q('vertical asymptote, &nbsp;'+X,'num',b,'Factor first. A factor that cancels is a hole; one that stays is an asymptote.',{ given:'<i>y</i> = '+m('('+lin(a)+')/('+poly([1,-a-b,a*b])+')') }); },
+    function(){ return Q('hole, &nbsp;'+X,'num',a,'Factor first. A factor that cancels is a hole; one that stays is an asymptote.',{ given:'<i>y</i> = '+m('('+lin(a)+')/('+poly([1,-a-b,a*b])+')') }); }
+  );
+};
+G["L'Hôpital"] = function(){
+  var a=rand(2,7), b=rand(2,7), w='0/0, so differentiate top and bottom separately (this is not the quotient rule).';
+  return any(
+    function(){ return qLim(0,'(e^('+a+'x)-1)/('+b+'x)',fs(a,b),w); },
+    function(){ return qLim(0,'ln(1+'+a+'x)/('+b+'x)',fs(a,b),w); },
+    function(){ return qLim(1,'ln(x)/(x^'+a+'-1)','1/'+a,w); },
+    function(){ return qLim(0,'(e^('+a+'x)-1-'+a+'x)/x^2',fs(a*a,2),w+' It is still 0/0, so do it twice.'); },
+    function(){ return qLim(0,'(sin('+a+'x)-'+a+'x)/x^3',fs(-a*a*a,6),w+' Three rounds, or use sin u ≈ u − u³/6.'); },
+    function(){ return qLim(0,'x^'+a+'*ln(x)',0,'Rewrite 0 · ∞ as a fraction, ln x over 1/xⁿ. The power beats the log.',{ side:'+' }); },
+    function(){ return qLim('inf','(1+'+a+'/x)^x','e^'+a,'1 to the ∞: take ln, find that limit, then undo it with e.'); },
+    function(){ return qLim('inf','(1+1/x)^('+b+'x)','e^'+b,'1 to the ∞: take ln, find that limit, then undo it with e.'); }
+  );
+};
+
+// =====================================================================
+// CALCULUS: derivatives
+// =====================================================================
+G['Derivative rules'] = function(){
+  var n=rand(2,9), c=nz(-6,6), b=pick([2,3,5]), co1='Functions starting with "co" pick up a minus sign.';
+  while(c===1) c=nz(-6,6);
+  var t=pick([
+    [co(c)+'x^'+n, co(c*n)+xp(n-1),'Bring the power down, then lower it by one.'],
+    ['1/x^'+n, '-'+n+'/x^'+(n+1),'Write it as x to a negative power first.'],['1/x','-1/x^2','Write it as x to the −1.'],
+    ['sqrt(x)','1/(2sqrt(x))','Write it as x to the 1/2.'],['x^('+(2*n+1)+'/2)','('+(2*n+1)+'/2)x^('+(2*n-1)+'/2)','Same power rule: subtract 2/2 from the exponent.'],
+    ['sin(x)','cos(x)','The slope of sin is 1 at 0 and 0 at its peak, which is cos.'],['cos(x)','-sin(x)',co1],['tan(x)','sec^2(x)','From the quotient rule on sin/cos.'],
+    ['cot(x)','-csc^2(x)',co1],['sec(x)','sec(x)tan(x)','sec keeps itself and gains a tan.'],['csc(x)','-csc(x)cot(x)',co1],
+    ['e^x','e^x','The only function whose slope equals its height.'],[b+'^x',b+'^x*ln('+b+')','Rewrite as e^(x ln b); the chain rule brings down ln b.'],
+    ['ln(x)','1/x','Inverse of eˣ, so its slope is 1 over the height there.'],
+    ['arcsin(x)','1/sqrt(1-x^2)','Inverse of sin, so 1/cos, with cos = √(1 − x²).'],['arccos(x)','-1/sqrt(1-x^2)','arcsin + arccos is constant, so the slopes are opposite.'],
+    ['arctan(x)','1/(1+x^2)','Inverse of tan, so 1/sec², with sec² = 1 + x².']
+  ]);
+  return qD(t[0],t[1],t[2]);
+};
+G['Chain rule'] = function(){
+  var a=rand(2,7), b=nz(-6,6), n=rand(3,6), u=poly([a,b]), w='Derivative of the outside (leave the inside alone), times the derivative of the inside.';
+  var t=pick([
+    ['sin('+a+'x)',a+'cos('+a+'x)'],['cos('+a+'x)','-'+a+'sin('+a+'x)'],['tan('+a+'x)',a+'sec^2('+a+'x)'],['sec('+a+'x)',a+'sec('+a+'x)tan('+a+'x)'],
+    ['e^('+a+'x)',a+'e^('+a+'x)'],['e^(-x)','-e^(-x)'],['e^(x^2)','2x*e^(x^2)'],['sin(x^2)','2x*cos(x^2)'],['e^(sin(x))','cos(x)e^(sin(x))'],
+    ['ln('+u+')',a+'/('+u+')'],['ln(x^2+'+a+')','2x/(x^2+'+a+')'],['ln(sin(x))','cot(x)'],['ln(cos(x))','-tan(x)'],
+    ['('+u+')^'+n,(n*a)+'('+u+')^'+(n-1)],['(x^2+'+a+')^'+n,(2*n)+'x(x^2+'+a+')^'+(n-1)],['sqrt(x^2+'+a+')','x/sqrt(x^2+'+a+')'],['sqrt('+poly([2*a,7])+')',a+'/sqrt('+poly([2*a,7])+')'],
+    ['sin^'+n+'(x)',n+'sin^'+(n-1)+'(x)cos(x)'],['cos^'+n+'(x)','-'+n+'cos^'+(n-1)+'(x)sin(x)'],['arctan('+a+'x)',a+'/(1+'+a*a+'x^2)'],['arcsin(x/'+a+')','1/sqrt('+a*a+'-x^2)'],
+    ['tan^2(x)','2tan(x)sec^2(x)'],['1/('+u+')','-'+a+'/('+u+')^2']
+  ]);
+  return qD(t[0],t[1],w);
+};
+G['Product & quotient'] = function(){
+  var n=rand(2,5), a=rand(1,7), P='(first)′(second) + (first)(second)′: each factor takes a turn.', W='(top′ · bottom − top · bottom′) / bottom². The minus makes the order matter.', l=n-1===1?'x':'x^'+(n-1);
+  var t=pick([
+    ['x*sin(x)','sin(x)+x*cos(x)',P],['x*cos(x)','cos(x)-x*sin(x)',P],['x*e^x','e^x+x*e^x',P],['x*ln(x)','ln(x)+1',P],
+    ['x^'+n+'*sin(x)',n+l+'*sin(x)+x^'+n+'*cos(x)',P],['x^'+n+'*e^x',n+l+'*e^x+x^'+n+'*e^x',P],['x^'+n+'*ln(x)',n+l+'*ln(x)+'+l,P],
+    ['e^x*sin(x)','e^x*sin(x)+e^x*cos(x)',P],['e^x*cos(x)','e^x*cos(x)-e^x*sin(x)',P],['x*e^('+(a+1)+'x)','e^('+(a+1)+'x)+'+(a+1)+'x*e^('+(a+1)+'x)',P],
+    ['x/(x+'+a+')',a+'/(x+'+a+')^2',W],['sin(x)/x','(x*cos(x)-sin(x))/x^2',W],['e^x/x','(x*e^x-e^x)/x^2',W],['ln(x)/x','(1-ln(x))/x^2',W],['x/e^x','(1-x)/e^x',W],
+    ['(x-'+a+')/(x+'+a+')',2*a+'/(x+'+a+')^2',W],['x^2/(x+'+a+')','(x^2+'+2*a+'x)/(x+'+a+')^2',W]
+  ]);
+  return qD(t[0],t[1],t[2]);
+};
+G['Derivative at a point'] = function(){
+  var c=[nz(-3,3),nz(-5,5),nz(-6,6),nz(-9,9)], x=nz(-3,3), fx=nz(-6,6), fp=nz(-6,6), g=nz(-5,5), gp=nz(-6,6), at='('+x+')';
+  var tbl=F+at+' = '+fx+', &nbsp;'+F+PR+at+' = '+fp+', &nbsp;'+GG+at+' = '+g+', &nbsp;'+GG+PR+at+' = '+gp;
+  return any(
+    function(){ return Q(F+PR+at,'num',pv(dpoly(c),x),'Differentiate first, then plug in.',{ given:F+'('+X+') = '+m(poly(c)), src:{ op:'diffat', f:poly(c), n:1, x:x } }); },
+    function(){ return Q(F+PR+PR+at,'num',pv(dpoly(dpoly(c)),x),'Two primes: differentiate twice, then plug in.',{ given:F+'('+X+') = '+m(poly(c)), src:{ op:'diffat', f:poly(c), n:2, x:x } }); },
+    function(){ return Q('('+F+GG+')'+PR+at,'num',fp*g+fx*gp,'f′g + fg′. It is not f′g′.',{ given:tbl }); },
+    function(){ return Q('('+F+'/'+GG+')'+PR+at,'num',fs(fp*g-fx*gp,g*g),'(f′g − fg′)/g², in that order.',{ given:tbl }); },
+    function(){ return Q(frac('<i>d</i>','<i>dx</i>')+' '+F+'('+GG+'('+X+')) at '+X+' = '+x,'num',fp*gp,'f′(g(x)) · g′(x). Evaluate f′ at the inside value, not at x.',{ given:GG+at+' = '+g+', &nbsp;'+GG+PR+at+' = '+gp+', &nbsp;'+F+PR+'('+g+') = '+fp }); },
+    function(){ return Q('('+F+'<sup>−1</sup>)'+PR+'('+fx+')','num',fs(1,fp),'The inverse swaps rise and run: 1 over f′ at the matching x.',{ given:F+at+' = '+fx+', &nbsp;'+F+PR+at+' = '+fp }); }
+  );
+};
+G['Implicit'] = function(){
+  var t=pick([[3,4,5],[4,3,5],[6,8,10],[5,12,13],[12,5,13]]), a=t[0]*pick([1,-1]), b=t[1]*pick([1,-1]), dy=frac('<i>dy</i>','<i>dx</i>'), Y='<i>y</i>', u=nz(-5,5), v=nz(-5,5);
+  return any(
+    function(){ return Q(dy+' at ('+a+', '+b+')','num',fs(-a,b),'2x + 2y y′ = 0, so y′ = −x/y: the tangent is perpendicular to the radius.',{ given:X+'² + '+Y+'² = '+t[2]*t[2] }); },
+    function(){ return Q(dy+' at ('+u+', '+v+')','num',fs(-v,u),'xy needs the product rule: y + x y′ = 0.',{ given:X+Y+' = '+u*v }); },
+    function(){ return Q(dy+' at ('+u+', '+v+')','num',fs(2*u,3*v*v),'2x = 3y² y′. Every y you differentiate leaves a y′ behind.',{ given:X+'² = '+Y+'³ + '+(u*u-v*v*v) }); }
+  );
+};
+G['Using derivatives'] = function(){
+  var a=rand(-4,3), b=a+rand(1,4), c=nz(-9,9), k=nz(-4,4), t=rand(1,4);
+  return any(
+    function(){ var f=[2,-3*(a+b),6*a*b,c], mx=Math.random()<0.5; return Q((mx?'local max':'local min')+' at '+X,'num',mx?a:b,'Set f′ = 0. f′ goes + to − at a max and − to + at a min.',{ given:F+'('+X+') = '+m(poly(f)), src:{ op:'ext', f:poly(f), max:mx } }); },
+    function(){ var f=[1,-3*k,c,1]; return Q('inflection point at '+X,'num',k,'Set f″ = 0 and check that it changes sign.',{ given:F+'('+X+') = '+m(poly(f)), src:{ op:'infl', f:poly(f) } }); },
+    function(){ var f=[1,-2*k,c]; return Q('minimum <b>value</b> of '+F,'num',pv(f,k),'f′ = 0 gives the x. The question wants the value, so plug that x back into f.',{ given:F+'('+X+') = '+m(poly(f)), src:{ op:'minval', f:poly(f) } }); },
+    function(){ var f=[1,c,k]; return Q('<i>c</i> from the Mean Value Theorem on ['+a+', '+b+']','num',fs(a+b,2),'Set f′(c) equal to the average slope. For a parabola it is always the midpoint.',{ given:F+'('+X+') = '+m(poly(f)), src:{ op:'mvt', f:poly(f), a:a, b:b } }); },
+    function(){ var f=[1,0,k,c]; return Q('average rate of change on ['+a+', '+b+']','num',fs(pv(f,b)-pv(f,a),b-a),'Average rate uses f, not f′: the slope between the endpoints.',{ given:F+'('+X+') = '+m(poly(f)), src:{ op:'arc', f:poly(f), a:a, b:b } }); },
+    function(){ var s=nz(-6,6), y=nz(-9,9), h=pick([0.1,0.2,-0.1,0.5]); return Q(F+'('+Number((a+h).toFixed(1))+') ≈ (tangent line)','num',Number((y+s*h).toFixed(2)),'f(a) + f′(a) · (step).',{ given:F+'('+a+') = '+y+', &nbsp;'+F+PR+'('+a+') = '+s }); },
+    function(){ var s=[1,-rand(2,6),nz(-9,9),c], v=dpoly(s), w=pick([['position',pv(s,t),'Position is x(t) itself, no derivative.',0],['velocity',pv(v,t),'Velocity is the first derivative and keeps its sign.',1],['speed',Math.abs(pv(v,t)),'Speed is |velocity|, so it is never negative.',1],['acceleration',pv(dpoly(v),t),'Acceleration is the second derivative.',2]]);
+      return Q('<b>'+w[0]+'</b> at <i>t</i> = '+t,'num',w[1],w[2],{ given:X+'(<i>t</i>) = '+m(poly(s,'t')), src:{ op:'diffat', f:poly(s), n:w[3], x:t, abs:w[0]==='speed' } }); }
+  );
+};
+
+// =====================================================================
+// CALCULUS: integrals
+// =====================================================================
+G['Antiderivative rules'] = function(){
+  var n=rand(2,7), b=pick([2,3,5]), B='Run the derivative rule backwards.';
+  var t=pick([
+    ['x^'+n,'x^'+(n+1)+'/'+(n+1),'Raise the power by one, then divide by the new power.'],['1/x^'+n,n===2?'-1/x':'-1/('+(n-1)+'x^'+(n-1)+')','Write it as x to a negative power, then use the power rule.'],
+    ['sqrt(x)','(2/3)x^(3/2)','Write it as x to the 1/2, then use the power rule.'],['1/sqrt(x)','2sqrt(x)','Write it as x to the −1/2, then use the power rule.'],
+    ['1/x','ln(|x|)','The power rule would divide by 0 here. ln fills that gap, and |x| covers negative x.'],
+    ['cos(x)','sin(x)',B],['sin(x)','-cos(x)','Check by differentiating: the minus is needed to cancel the one from cos.'],['sec^2(x)','tan(x)',B],['csc^2(x)','-cot(x)',B],
+    ['sec(x)tan(x)','sec(x)',B],['csc(x)cot(x)','-csc(x)',B],['e^x','e^x',B],[b+'^x',b+'^x/ln('+b+')','Differentiating multiplies by ln b, so integrating divides by it.'],
+    ['1/(1+x^2)','arctan(x)',B],['1/sqrt(1-x^2)','arcsin(x)',B],['tan(x)','-ln(|cos(x)|)','Write it as sin/cos and let u = cos x.'],['cot(x)','ln(|sin(x)|)','Write it as cos/sin and let u = sin x.']
+  ]);
+  return qA(t[0],t[1],t[2]);
+};
+G['u-substitution'] = function(){
+  var a=rand(2,7), b=rand(1,9), n=rand(2,5), u=poly([a,b]), W='The inside is linear, so integrate the outside and divide by the inside coefficient.', V='Look for an inside function whose derivative is also sitting there.';
+  var t=pick([
+    ['cos('+a+'x)','sin('+a+'x)/'+a,W],['sin('+a+'x)','-cos('+a+'x)/'+a,W],['e^('+a+'x)','e^('+a+'x)/'+a,W],['sec^2('+a+'x)','tan('+a+'x)/'+a,W],
+    ['('+u+')^'+n,'('+u+')^'+(n+1)+'/'+a*(n+1),W],['1/('+u+')','ln(|'+u+'|)/'+a,W],['e^(-x)','-e^(-x)',W],
+    ['x*e^(x^2)','e^(x^2)/2',V],['x*cos(x^2)','sin(x^2)/2',V],['x/(x^2+'+b+')','ln(x^2+'+b+')/2',V],['x*sqrt(x^2+'+b+')','(x^2+'+b+')^(3/2)/3',V],['x/sqrt(x^2+'+b+')','sqrt(x^2+'+b+')',V],
+    ['sin^'+n+'(x)cos(x)','sin^'+(n+1)+'(x)/'+(n+1),V],['cos^'+n+'(x)sin(x)','-cos^'+(n+1)+'(x)/'+(n+1),V],['ln(x)/x','(ln(x))^2/2',V],['1/(x*ln(x))','ln(|ln(x)|)',V],
+    ['e^x/(1+e^x)','ln(1+e^x)',V],['tan(x)sec^2(x)','tan^2(x)/2',V],['1/(x^2+'+a*a+')','arctan(x/'+a+')/'+a,'Factor out a² to reach the arctan form; u = x/a leaves 1/a in front.'],
+    ['sin^2(x)','x/2-sin(2x)/4','Trade the square for a double angle: sin²x = (1 − cos 2x)/2.'],['cos^2(x)','x/2+sin(2x)/4','Trade the square for a double angle: cos²x = (1 + cos 2x)/2.']
+  ]);
+  return qA(t[0],t[1],t[2]);
+};
+G['Definite integrals'] = function(){
+  var a=rand(-2,1), b=a+rand(1,3), c=nz(-5,5), k=rand(2,5), e=2*rand(1,3), p=[3,e,c], W='Antiderivative at the top limit minus the bottom limit.';
+  return any(
+    function(){ return qI(poly(p),String(a),String(b),pv([1,e/2,c,0],b)-pv([1,e/2,c,0],a),W); },
+    function(){ return qI('sin(x)','0','pi','2','One arch of sin has area 2, worth knowing on sight.'); },
+    function(){ return qI('cos(x)','0','pi/2','1','A quarter wave of cos has area 1.'); },
+    function(){ return qI('cos(x)','0','pi','0','The second half is below the axis and cancels the first.'); },
+    function(){ return qI('1/x','1','e^'+k,k,'ln x at the limits; ln 1 = 0.'); },
+    function(){ return qI('1/x',String(k),String(k*k),'ln('+k+')','ln b − ln a = ln(b/a).'); },
+    function(){ return qI('e^x','0','ln('+k+')',k-1,'e to the ln k is k, minus e⁰ = 1. That lower limit is not 0.'); },
+    function(){ return qI('e^('+k+'x)','0','1','(e^'+k+'-1)/'+k,'Divide by the inside coefficient, then subtract e⁰ = 1.'); },
+    function(){ return qI('1/(1+x^2)','0','1','pi/4','arctan 1 − arctan 0.'); },
+    function(){ return qI('sec^2(x)','0','pi/4','1','tan(π/4) − tan 0.'); },
+    function(){ return qI('sqrt(x)','0',String(k*k),fs(2*k*k*k,3),'(2/3)x^(3/2): take the root of the limit first, then cube.'); },
+    function(){ return qI('x^3*cos(x)',String(-k),String(k),'0','Odd function over symmetric limits: the halves cancel.'); },
+    function(){ return qI('sqrt('+k*k+'-x^2)',String(-k),String(k),ang(k*k,2),'It is the top half of a circle, so use area = πr²/2.'); },
+    function(){ return qI('|x|',String(-k),String(k),k*k,'Two triangles; geometry beats antiderivatives here.'); }
+  );
+};
+G['Fundamental theorem'] = function(){
+  var g=pick([['sin(t^2)','@sin(#^2)'],['e^(-t^2)','@e^(-#^2)'],['sqrt(1+t^4)','@sqrt(1+#^4)'],['cos(t)','@cos(#)'],['1/(1+t^4)','$/(1+#^4)']]), c=rand(1,3), k=rand(2,5);
+  var u=pick([['x','1'],['x^2','2x'],['x^3','3x^2'],[k+'x',String(k)]]), p=nz(-9,9), q=nz(-9,9), r=nz(-9,9), a=rand(0,3), b=a+rand(1,4), h=b+rand(1,4);
+  var body=g[1].replace('@',u[1]==='1'?'':u[1]+'*').replace('$',function(){ return u[1]; }).replace('#','('+u[0]+')');
+  return any(
+    function(){ return Q(frac('<i>d</i>','<i>dx</i>')+' '+integ(m(g[0]),c,mf(u[0]),'t'),'fn',body,'Put the upper limit in for t, then multiply by its derivative.',{ src:{ op:'ftc', g:g[0], lo:String(c), hi:u[0] } }); },
+    function(){ return Q(frac('<i>d</i>','<i>dx</i>')+' '+integ(m(g[0]),mf(u[0]),c,'t'),'fn','-'+body,'The variable is in the lower limit, so swapping the limits adds a minus.',{ src:{ op:'ftc', g:g[0], lo:u[0], hi:String(c) } }); },
+    function(){ return Q(F+'('+b+')','num',p+q,'f(b) = f(a) + ∫ f′: starting value plus total change.',{ given:F+'('+a+') = '+p+', &nbsp;'+integ(F+PR+'('+X+')',a,b)+' = '+q }); },
+    function(){ return Q(integ(F+'('+X+')',b,h),'num',q-p,'The pieces add up: ∫ over [a, c] = ∫ over [a, b] + ∫ over [b, c].',{ given:integ(F+'('+X+')',a,b)+' = '+p+', &nbsp;'+integ(F+'('+X+')',a,h)+' = '+q }); },
+    function(){ return Q(integ('('+(k+' '+F+'('+X+') + '+c)+')',a,b),'num',k*p+c*(b-a),'Constants multiply through, and the added constant contributes (its value) × (width).',{ given:integ(F+'('+X+')',a,b)+' = '+p }); },
+    function(){ return Q(integ(F+'('+X+')',b,a),'num',-r,'Reversing the limits flips the sign.',{ given:integ(F+'('+X+')',a,b)+' = '+r }); }
+  );
+};
+G['Area, volume & average'] = function(){
+  var a=rand(2,6), Y='<i>y</i>';
+  return any(
+    function(){ return Q('area between '+Y+' = '+m(a+'x')+' and '+Y+' = '+m('x^2'),'num',fs(a*a*a,6),'Integrate top minus bottom between the crossings, x = 0 and x = a.',{ src:{ op:'int', f:a+'x-x^2', a:'0', b:String(a) } }); },
+    function(){ return Q('volume around the '+X+'-axis','num',ang(a*a,2),'Disks: π ∫ (radius)². Squaring the root leaves just x.',{ given:Y+' = '+m('sqrt(x)')+', &nbsp;0 ≤ '+X+' ≤ '+a, src:{ op:'int', f:'pi*x', a:'0', b:String(a) } }); },
+    function(){ return Q('volume around the '+X+'-axis','num',ang(a*a*a,3),'Disks: π ∫ (radius)². This solid is a cone.',{ given:Y+' = '+m('x')+', &nbsp;0 ≤ '+X+' ≤ '+a, src:{ op:'int', f:'pi*x^2', a:'0', b:String(a) } }); },
+    function(){ return Q('volume around the '+X+'-axis','num','2pi/15','Washers: π ∫ (outer² − inner²). Square each one separately, then subtract.',{ given:'region between '+Y+' = '+m('x')+' and '+Y+' = '+m('x^2'), src:{ op:'int', f:'pi*(x^2-x^4)', a:'0', b:'1' } }); },
+    function(){ return Q('volume with square cross-sections','num',fs(a*a,2),'Integrate the area of one slice: side². There is no π, since nothing is rotated.',{ given:'base under '+Y+' = '+m('sqrt(x)')+', &nbsp;0 ≤ '+X+' ≤ '+a+', slices perpendicular to the '+X+'-axis', src:{ op:'int', f:'x', a:'0', b:String(a) } }); },
+    function(){ return Q('average value on [0, '+a+']','num',fs(a*a,3),'Integral divided by width.',{ given:Y+' = '+m('x^2'), src:{ op:'int', f:'x^2/'+a, a:'0', b:String(a) } }); },
+    function(){ return Q('average value on [0, π]','num','2/pi','Integral divided by width: 2 over π.',{ given:Y+' = '+m('sin(x)'), src:{ op:'int', f:'sin(x)/pi', a:'0', b:'pi' } }); }
+  );
+};
+
+// =====================================================================
+// CALCULUS: BC topics
+// =====================================================================
+G['By parts & partial fractions'] = function(){
+  var a=rand(2,5), b=rand(1,5), c=-rand(1,5), L='∫ u dv = uv − ∫ v du. Choose u as the piece that gets simpler when differentiated.', PF='Split it into A/(x − a) + B/(x − b); each piece integrates to a log.', d=b-c;
+  var t=pick([
+    ['x*e^x','x*e^x-e^x',L],['x*e^('+a+'x)','x*e^('+a+'x)/'+a+'-e^('+a+'x)/'+a*a,L],['x*sin(x)','sin(x)-x*cos(x)',L],['x*cos(x)','x*sin(x)+cos(x)',L],
+    ['ln(x)','x*ln(x)-x','Use parts with dv = dx, since ln has no antiderivative rule of its own.'],['x*ln(x)','x^2*ln(x)/2-x^2/4','Here u = ln x: the log is what simplifies.'],['x^2*e^x','x^2*e^x-2x*e^x+2e^x','Parts twice, since x² takes two derivatives to become constant.'],
+    ['arctan(x)','x*arctan(x)-ln(1+x^2)/2','Use parts with dv = dx.'],
+    ['1/(('+lin(b)+')('+lin(c)+'))','(ln(|'+lin(b)+'|)-ln(|'+lin(c)+'|))/'+d,PF],['1/(x('+lin(b)+'))','(ln(|'+lin(b)+'|)-ln(|x|))/'+b,PF]
+  ]);
+  return qA(t[0],t[1],t[2]);
+};
+G['Improper integrals'] = function(){
+  var p=rand(2,5), a=rand(2,6), c=rand(2,4);
+  return any(
+    function(){ return qI('1/x^'+p,'1','inf','1/'+(p-1),'1/xᵖ out to infinity converges only when p > 1, and equals 1/(p − 1).'); },
+    function(){ return qI('1/x^2',String(c),'inf','1/'+c,'−1/x goes to 0 at infinity, leaving 1/a.'); },
+    function(){ return qI('e^(-'+a+'x)','0','inf','1/'+a,'Decay rate a gives total area 1/a.'); },
+    function(){ return qI('1/(1+x^2)','0','inf','pi/2','arctan levels off at π/2.'); },
+    function(){ return qI('x*e^(-x)','0','inf','1','Parts; the boundary term dies because exponentials beat powers.'); },
+    function(){ return qI('1/sqrt(x)','0',String(c*c),2*c,'The trouble is at 0, where p = 1/2 < 1 converges.'); },
+    function(){ var q=qI(pick(['1/x','1/sqrt(x)']),'1','inf','inf','p ≤ 1 does not shrink fast enough, so the area is infinite.',{ diverges:true }); return q; }
+  );
+};
+G['Series'] = function(){
+  var q=rand(2,7), p=rand(1,q-1), s=pick([1,-1]), a=rand(1,6), c=nz(-5,5), n='<i>n</i>', N='<sup><i>n</i></sup>', g=gcd(p,q); p/=g; q/=g;
+  var r='('+(s<0?'−':'')+p+'/'+q+')'+N, xc='('+m(lin(c))+')'+N, R=', &nbsp;<i>R</i>', G1='Geometric: first term / (1 − ratio), as long as |ratio| < 1.', G2='Ratio test: the limit must be below 1, and solving for |x − c| gives the radius. Powers of n do not affect it.';
+  return any(
+    function(){ return Q(sum((a>1?a:'')+r,0),'num',fs(a*q,q-s*p),G1,{ src:{ op:'geo', a:a, p:s*p, q:q, from:0 } }); },
+    function(){ return Q(sum(r,1),'num',fs(s*p,q-s*p),G1+' Starting at n = 1, the first term is the ratio itself.',{ src:{ op:'geo', a:1, p:s*p, q:q, from:1 } }); },
+    function(){ return Q(sum('('+(q+1)+'/'+q+')'+N,0),'num','inf','The ratio is at least 1, so the terms never shrink to 0 and it diverges.',{ diverges:true }); },
+    function(){ return Q(sum(frac('1',n),1),'num','inf','The harmonic series diverges even though its terms go to 0.',{ diverges:true }); },
+    function(){ return Q(sum(frac(xc,q+N),0)+R,'num',q,G2); },
+    function(){ return Q(sum(frac(xc,n+' · '+q+N),1)+R,'num',q,G2); },
+    function(){ return Q(sum(n+'² '+q+N+' '+X+N,0)+R,'num','1/'+q,G2); },
+    function(){ return Q(sum(frac(xc,n+'!'),0)+R,'num','inf','The factorial beats every power, so it converges for all x.'); },
+    function(){ return Q(sum(n+'! '+X+N,0)+R,'num','0','The factorial is on top, so it converges only at the center.'); },
+    function(){ return Q(sum(frac(a+1+N,n+'!'),0),'num','e^'+(a+1),'It is the series for eˣ with a number in place of x.'); },
+    function(){ return Q(sum(frac('1',n+'('+n+' + 1)'),1),'num','1','It telescopes: 1/n − 1/(n + 1) cancels down to the first term.'); },
+    function(){ return Q(sum(frac('(−1)'+'<sup><i>n</i>+1</sup>',n),1),'num','ln(2)','It is the series for ln(1 + x) at x = 1.'); },
+    function(){ return Q(sum(frac('(−1)'+N,'2'+n+' + 1'),0),'num','pi/4','It is the series for arctan x at x = 1.'); }
+  );
+};
+G['Taylor coefficients'] = function(){
+  var a=rand(1,3), ax=a===1?'x':a+'x', fct=function(k){ var v=1; for(var i=2;i<=k;i++) v*=i; return v; }, k=rand(2,5), o=2*rand(0,2)+1, e=2*rand(1,2), T;
+  T=pick([
+    ['e^('+ax+')',k,Math.pow(a,k),fct(k),'eᵘ = Σ uⁿ/n!. The n! is there to cancel what n derivatives bring down.'],
+    ['sin('+ax+')',o,Math.pow(a,o)*(o%4===1?1:-1),fct(o),'sin is odd: odd powers over factorials, with alternating signs.'],
+    ['cos('+ax+')',e,Math.pow(a,e)*(e%4===0?1:-1),fct(e),'cos is even: even powers over factorials, with alternating signs.'],
+    ['ln(1+x)',k,k%2?1:-1,k,'Integrate 1/(1 + x): denominators are n, not n!.'],
+    ['1/(1-'+ax+')',k,Math.pow(a,k),1,'Geometric series with ratio u.'],
+    ['1/(1+x^2)',e,e%4===0?1:-1,1,'Geometric series with ratio −x².'],
+    ['arctan(x)',o,o%4===1?1:-1,o,'Integrate 1/(1 + x²): odd powers with plain denominators.'],
+    ['x*e^x',k,1,fct(k-1),'Multiplying by x shifts every power up by one.']
+  ]);
+  if(Math.random()<0.25) return Q(F+'<sup>('+T[1]+')</sup>(0)','num',fs(T[2]*fct(T[1]),T[3]),'The coefficient of xⁿ is f⁽ⁿ⁾(0)/n!, so multiply the coefficient by n!.',{ given:F+'('+X+') = '+m(T[0]), src:{ op:'taylor', f:T[0], k:T[1], raw:true } });
+  return Q('coefficient of '+m(T[1]===1?'x':'x^'+T[1]),'num',fs(T[2],T[3]),T[4],{ given:'Maclaurin series of '+m(T[0]), src:{ op:'taylor', f:T[0], k:T[1] } });
+};
+G['Parametric & vectors'] = function(){
+  var x=[rand(1,3),nz(-3,3),nz(-5,5)], y=[rand(1,2),0,nz(-6,6),0], t=rand(1,3), dx=pv(dpoly(x),t), dy=pv(dpoly(y),t);
+  while(dx===0){ x[1]=nz(-3,3); dx=pv(dpoly(x),t); }
+  var g={ given:X+' = '+m(poly(x,'t'))+', &nbsp;<i>y</i> = '+m(poly(y,'t')), src:{ op:'par', x:poly(x), y:poly(y), t:t, want:'' } }, dydx=frac('<i>dy</i>','<i>dx</i>');
+  function ask(w){ var o={ given:g.given, src:{} }; for(var k in g.src) o.src[k]=g.src[k]; o.src.want=w; return o; }
+  return any(
+    function(){ return Q(dydx+' at <i>t</i> = '+t,'num',fs(dy,dx),'(dy/dt) ÷ (dx/dt): rise per second over run per second.',ask('slope')); },
+    function(){ return Q('speed at <i>t</i> = '+t,'num',root(dx*dx+dy*dy),'Speed is the length of the velocity vector: √(x′² + y′²).',ask('speed')); },
+    function(){ return Q(frac('<i>d</i>²<i>y</i>','<i>dx</i>²')+' at <i>t</i> = 1','num','3/4','Differentiate dy/dx with respect to t, then divide by dx/dt again.',{ given:X+' = '+m('t^2')+', &nbsp;<i>y</i> = '+m('t^3') }); }
+  );
+};
+G['Polar calculus'] = function(){
+  var a=rand(1,5), f=pick(['sin','cos']), n=rand(2,4), r='<i>r</i> = ', W='Area = ½ ∫ r² dθ. The ½ is there because the slices are thin triangles.';
+  return any(
+    function(){ return Q('area enclosed','num',ang(a*a,4),W+' This one is a circle of diameter a, so you can check it.',{ given:r+m(co(a)+f+'(theta)'), src:{ op:'int', f:a*a+'*'+f+'^2(x)/2', a:'0', b:'pi' } }); },
+    function(){ return Q('area enclosed','num',ang(3*a*a,2),W+' Expand (1 + cos)²; the cross term integrates to 0.',{ given:r+m((a>1?a:'')+'(1+'+f+'(theta))'), src:{ op:'int', f:a*a+'*(1+'+f+'(x))^2/2', a:'0', b:'2pi' } }); },
+    function(){ return Q('area of one petal','num',ang(a*a,4*n),W+' One petal runs between consecutive zeros of r, a width of π/n.',{ given:r+m(co(a)+'sin('+n+'theta)'), src:{ op:'int', f:a*a+'*sin^2('+n+'x)/2', a:'0', b:'pi/'+n } }); },
+    function(){ var o=n%2===1; return Q('number of petals','num',o?n:2*n,'Odd n traces n petals (they get drawn twice); even n gives 2n.',{ given:r+m(co(a)+f+'('+n+'theta)') }); }
+  );
+};
+G['Differential equations'] = function(){
+  var k=nz(-4,4), y0=rand(2,9), K=10*rand(2,9), c=rand(1,4), a=rand(1,3), dt=frac('<i>dy</i>','<i>dt</i>'), dx=frac('<i>dy</i>','<i>dx</i>'), Y='<i>y</i>', P='<i>P</i>';
+  if(k===1) k=2;
+  return any(
+    function(){ return Q(Y+'(<i>t</i>)','fn',y0+'e^('+co(k)+'t)','A rate proportional to the amount always gives exponential growth or decay.',{ v:'t', given:dt+' = '+m(co(k)+'t').replace('<i>t</i>',Y)+', &nbsp;'+Y+'(0) = '+y0 }); },
+    function(){ var y=a, x=0, h=0.5; for(var i=0;i<2;i++){ y+=h*(x+y); x+=h; } return Q(Y+'(1) by Euler, step 0.5','num',y,'Each step: new y = old y + slope × step, with the slope taken at the old point.',{ given:dx+' = '+X+' + '+Y+', &nbsp;'+Y+'(0) = '+a }); },
+    function(){ return Q('limit of '+P+' as <i>t</i> → ∞','num',K,'Growth stops when P reaches the carrying capacity, where the second factor is 0.',{ given:frac('<i>dP</i>','<i>dt</i>')+' = 0.'+c+P+'(1 − '+P+'/'+K+'), &nbsp;'+P+'(0) = '+y0 }); },
+    function(){ return Q(P+' when growing fastest','num',K/2,'The rate is a downward parabola in P, which peaks halfway to the carrying capacity.',{ given:frac('<i>dP</i>','<i>dt</i>')+' = 0.'+c+P+'(1 − '+P+'/'+K+')' }); },
+    function(){ return Q(Y+'('+X+')','fn',(a+1)+'e^(x^2/2)','Separate: dy/y = x dx, integrate both sides, then use the starting value for the constant.',{ given:dx+' = '+X+Y+', &nbsp;'+Y+'(0) = '+(a+1) }); },
+    function(){ return Q(Y+'('+X+')','fn','sqrt(x^2+'+a*a+')','Separate: y dy = x dx, so y² = x² + C. Find C before taking the root.',{ given:dx+' = '+X+'/'+Y+', &nbsp;'+Y+'(0) = '+a }); }
+  );
+};
+Object.keys(G).forEach(function(k){    // label every problem with its type
+  var g=G[k]; G[k]=function(){ var p=g(); p.mode=k; return p; };
+});
+
+// ---------- the subject lists on the settings page ----------
+var SUBJECTS={
+  alg:[['',[
+    ['Factoring','x² − x − 6, 4x² − 9, x³ − 4x',1],['Quadratics','solve by factoring or completing the square',1],['Complete the square','',1],
+    ['Exponent rules','write 1/√x³ as a power of x',1],['Rational powers','27^(−2/3)',1],['Simplify fractions','cancelling, common denominators, complex fractions',1],
+    ['Logs & e','log rules, solving eˣ and ln equations',1],['Functions & lines','f(−2), f(g(3)), slope, point-slope',1]]]],
+  trig:[['',[
+    ['Unit circle','<select id="uc_unit" aria-label="Angle unit"><option value="rad">radians</option><option value="deg">degrees</option><option value="mix">both</option></select> <select id="uc_rng" aria-label="Angle range"><option value="4">full circle</option><option value="1">first quadrant</option></select> <select id="uc_fn" aria-label="Functions"><option value="3">sin, cos, tan</option><option value="6">all six</option></select>',1],
+    ['Find the angle','cos x = −√3/2 in quadrant II',1],['Inverse trig','arcsin(−1/2)',1],['Identities','Pythagorean, double angle, power reducing, shifts',1],
+    ['One ratio to another','sin θ = 3/5 in quadrant II, so cos θ is…',1],['Degrees & radians','',1],['Sum & difference','sin(π/3 + π/4)',0],['Waves','period, amplitude, maximum',0],['Polar coordinates','(r, θ) to (x, y) and back',0]]]],
+  calc:[
+    ['Limits',[['Limits: algebra','factor, conjugate, difference quotient',1],['Limits: trig','sin 3x / 5x',1],['Limits: infinity & sides','',1],['Asymptotes','horizontal, vertical, slant, holes',1],["L'Hôpital",'',0]]],
+    ['Derivatives',[['Derivative rules','powers, trig, eˣ, ln, inverse trig',1],['Chain rule','',1],['Product & quotient','',1],['Derivative at a point','formulas and tables of values',1],['Implicit','',1],['Using derivatives','extrema, inflection, Mean Value Theorem, motion',1]]],
+    ['Integrals',[['Antiderivative rules','',0],['u-substitution','',0],['Definite integrals','',0],['Fundamental theorem','derivative of an integral, net change',0],['Area, volume & average','',0]]],
+    ['BC topics',[['By parts & partial fractions','',0],['Improper integrals','',0],['Series','sums and radius of convergence',0],['Taylor coefficients','',0],['Parametric & vectors','',0],['Polar calculus','',0],['Differential equations','growth, logistic, Euler, separable',0]]]
+  ]
+};
+var NAMES={ arith:'Arithmetic', alg:'Algebra', trig:'Trig', calc:'Calculus' }, subject='arith', BOX=[];
+Object.keys(SUBJECTS).forEach(function(s){
+  var h='';
+  SUBJECTS[s].forEach(function(sec){
+    h+='<div class="sect">'+(sec[0]||NAMES[s])+'</div><table class="cfg">';
+    sec[1].forEach(function(r){
+      var id='en_'+s+BOX.length; BOX.push([id,r[0],s]);
+      h+='<tr><td><input type="checkbox" id="'+id+'"'+(r[2]?' checked':'')+'></td><td class="lft"><label for="'+id+'">'+r[0].replace('&','&amp;')+'</label></td><td class="dsc">'+r[1]+'</td></tr>';
+    });
+    h+='</table>';
+  });
+  $('list_'+s).innerHTML=h;
+});
+function showSubject(s){
+  subject=NAMES[s] ? s : 'arith';
+  Object.keys(NAMES).forEach(function(k){ $('s_'+k).hidden = k!==subject; $('tab_'+k).setAttribute('aria-selected', k===subject); });
+  $('howto').hidden = subject==='arith';
+  $('err').textContent='';
+}
+Object.keys(NAMES).forEach(function(k){ $('tab_'+k).addEventListener('click',function(){ showSubject(k); save(); }); });
+function setAll(on){ document.querySelectorAll('#s_'+subject+' input[id^=en_]').forEach(function(c){ c.checked=on; }); save(); }
+$('all').addEventListener('click',function(){ setAll(true); });
+$('none').addEventListener('click',function(){ setAll(false); });
+
+// settings are remembered in this browser
+function save(){
+  var o={ _s:subject };
+  document.querySelectorAll('#config input, #config select').forEach(function(e){ o[keyOf(e)] = e.type==='checkbox' ? e.checked : e.value; });
+  try { localStorage.setItem('mathtrainer',JSON.stringify(o)); } catch(e){}
+}
+function keyOf(e){ var b=BOX.filter(function(x){ return x[0]===e.id; })[0]; return b ? 'm:'+b[1] : e.id; }   // by name, so new types don't shuffle it
+function load(){
+  try {
+    var o=JSON.parse(localStorage.getItem('mathtrainer')); if(!o) return;
+    document.querySelectorAll('#config input, #config select').forEach(function(e){
+      var v=o[keyOf(e)]; if(v===undefined) return;
+      if(e.type==='checkbox') e.checked=v; else e.value=v;
+    });
+    showSubject(o._s);
+  } catch(e){}
+}
+
 // ---------- game state ----------
 var active=[], cur=null, score=0, timeLeft=0, tick=null, pStart=0;
-var stats={};
+var stats={}, served=0, shown=false, queue=[], missed=[];
+var touch = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
 
 function enabled(){
   var map=[
@@ -532,11 +1390,13 @@ function enabled(){
     ['en_pow','Exponents'],['en_root','Roots'],['en_log','Logarithms'],
     ['en_fac','Factorials'],['en_per','Permutations'],['en_com','Combinations'],
     ['en_mod','Remainders'],['en_gcd','GCF & LCM'],['en_frc','Fractions & %'],
-    ['en_est','Estimation'],['en_exp','e^x & ln'],['en_trg','Trig'],
+    ['en_est','Estimation'],['en_exp','e^x & ln'],['en_trg','Trig decimals'],
     ['en_alg','Solve for x'],['en_chn','Chain'],['en_mix','Mixed expression']
   ];
-  var out=[];
-  map.forEach(function(m){ if($(m[0]).checked) out.push(m[1]); });
+  var out=[], mixed=$('mixall').checked;
+  map.map(function(x){ return [x[0],x[1],'arith']; }).concat(BOX).forEach(function(x){
+    if($(x[0]).checked && (mixed || x[2]===subject)) out.push(x[1]);
+  });
   return out;
 }
 
@@ -551,7 +1411,7 @@ function start(){
   });
   $('err').textContent=err;
   if(err) return;
-  cur=null; score=0; timeLeft=num('dur')||120; stats={};
+  cur=null; score=0; timeLeft=num('dur')||120; stats={}; served=0; queue=[]; missed=[];
   $('config').style.display='none';
   $('results').style.display='none';
   $('game').style.display='block';
@@ -561,6 +1421,7 @@ function start(){
   $('ans').focus();
   clearInterval(tick);
   tick=setInterval(function(){
+    if(shown) return;                 // the clock stops while you read an answer
     timeLeft--;
     $('timeLeft').textContent=timeLeft;
     if(timeLeft<=0) end();
@@ -568,15 +1429,59 @@ function start(){
 }
 
 function next(){
-  var last = cur ? cur.text : '';
-  for(var i=0;i<12;i++){ cur = G[pick(active)](); if(cur.text!==last) break; }   // no back-to-back repeats
+  var last = cur ? cur.text+(cur.given||'') : '', due=null;
+  served++; shown=false;
+  for(var j=0;j<queue.length;j++) if(queue[j].at<=served){ due=queue.splice(j,1)[0].p; break; }
+  if(due) cur=due;                    // something you missed, coming back
+  else for(var i=0;i<12;i++){ cur = G[pick(active)](); if(cur.text+(cur.given||'')!==last) break; }   // no back-to-back repeats
+  var inp=$('ans'), fn=cur.kind==='fn'||cur.kind==='anti';
+  $('given').innerHTML = cur.given||'';
   $('prob').innerHTML = cur.text + (cur.ask ? ', &nbsp;'+cur.ask : '') + (cur.est ? ' &nbsp;≈&nbsp;' : ' &nbsp;=&nbsp;');
-  var inp=$('ans');
+  $('suf').innerHTML = cur.kind==='anti' ? ' + <i>C</i>' : '';
+  $('pbox').className = 'problem'+(cur.kind?' mth':'');
   inp.value='';
-  inp.className = cur.est ? 'est' : '';
-  inp.inputMode = (cur.sign || cur.answer<0) ? 'text' : 'decimal';   // phone number pads have no minus key
+  inp.className = cur.est ? 'est' : fn ? 'wide' : '';
+  inp.inputMode = cur.kind ? (touch?'none':'text') : (cur.sign || cur.answer<0) ? 'text' : 'decimal';   // phone number pads have no minus key
   $('hint').textContent = cur.est ? ('within '+Math.round(cur.tol*100)+'% — Enter to submit') : (cur.hint||'');
+  $('prev').innerHTML=''; $('prev').hidden=!cur.kind;
+  $('reveal').hidden=true; $('idk').hidden=false;
+  drawKeys(fn);
+  inp.focus();
   pStart = performance.now();
+}
+
+// on-screen keys: symbols everywhere, plus digits on phones
+function drawKeys(fn){
+  var k=[];
+  if(cur.kind){
+    if(touch) k='1234567890'.split('').concat(['.']);
+    k=k.concat(fn ? [cur.v||'x','^','/','(',')','+','−','√(','e^(','ln(','|','sin(','cos(','tan(','sec(','csc(','cot(','arcsin(','arctan(','π']
+                  : ['−','/','√(','(',')','π','e^','ln(','+','∞','DNE']);
+    if(touch) k.push('⌫');
+  }
+  if(touch) k.push('Enter');
+  $('keys').innerHTML=k.map(function(s){ return '<button type="button" data-k="'+s+'"'+(s==='⌫'?' aria-label="Backspace"':'')+'>'+(s.length>1?s.replace('(',''):s)+'</button>'; }).join('');
+}
+$('keys').addEventListener('pointerdown',function(e){ e.preventDefault(); });      // keep the cursor in the box
+$('keys').addEventListener('click',function(e){
+  var b=e.target.closest('button'), inp=$('ans'); if(!b) return;
+  var k=b.getAttribute('data-k'), s=inp.selectionStart, t=inp.selectionEnd;
+  if(k==='Enter') return submit();
+  if(shown) return;
+  if(k==='⌫') inp.setRangeText('', s===t ? Math.max(0,s-1) : s, t, 'end');
+  else inp.setRangeText(k,s,t,'end');
+  inp.focus();
+  typing();
+});
+
+function reveal(){
+  if(!cur || shown) return;
+  shown=true;
+  var a = cur.kind ? answerHTML(cur.ans)+(cur.diverges?' &nbsp;(diverges)':'')+(cur.kind==='anti'?' + <i>C</i>':'') : cur.est ? String(Number(cur.answer.toPrecision(4))) : String(cur.answer);
+  $('sol').innerHTML=a.replace(/^-/,'−'); $('why').innerHTML=cur.why||'';
+  $('hint').textContent=''; $('prev').innerHTML=''; $('reveal').hidden=false; $('idk').hidden=true;
+  if(!missed.some(function(x){ return x.p===cur; })) missed.push({ p:cur, a:a });
+  queue.push({ p:cur, at:served+rand(3,5) });
 }
 
 function record(){
@@ -599,28 +1504,48 @@ function typed(){
   return /^-?(\d+\.?\d*|\.\d+)$/.test(v) ? Number(v) : NaN;
 }
 
-$('ans').addEventListener('input', function(){
-  if(!cur || cur.est) return;         // estimation waits for Enter
-  if(typed()===cur.answer) correct();
-});
-
-$('ans').addEventListener('keydown', function(e){
-  if(e.key!=='Enter' || !cur) return;
-  var v=typed();
+function typing(){
+  if(!cur || cur.est || shown) return;         // estimation waits for Enter
+  if(!cur.kind){ if(typed()===cur.answer) correct(); return; }
+  var raw=$('ans').value, v=judge(cur,raw,false);
+  if(v==='yes') return correct();
+  $('hint').textContent = v==='no'||v==='partial' ? (cur.hint||'') : v;
+  try { $('prev').innerHTML = raw.length>1 ? draws(parse(raw)) : ''; } catch(e){}   // how your typing is being read
+}
+function submit(){
+  if(!cur) return;
+  if(shown) return next();
+  var inp=$('ans'), v;
+  if(cur.kind){
+    v=judge(cur,inp.value,true);
+    if(v==='yes') correct();
+    else if(inp.value.trim()) $('hint').textContent = v==='no' ? 'not yet — try again, or press Esc for the answer' : v==='partial' ? 'that is not a complete expression yet' : v;
+    return;
+  }
+  v=typed();
   if(isNaN(v)) return;
   if(cur.est){
     if(Math.abs(v-cur.answer) <= cur.tol*Math.abs(cur.answer)) correct();
-    else { this.value=''; $('hint').textContent='off — try again'; }
-  } else if(v===cur.answer){ correct(); }
+    else { inp.value=''; $('hint').textContent='off — try again'; }
+  } else if(v===cur.answer) correct();
+}
+$('ans').addEventListener('input', typing);
+document.addEventListener('keydown', function(e){
+  if($('game').style.display==='none' || e.isComposing) return;
+  if(e.key==='Escape'){ e.preventDefault(); reveal(); }
+  if(e.key==='Enter' && (shown || e.target===$('ans'))){ e.preventDefault(); if(!e.repeat) submit(); }
 });
+$('nextBtn').addEventListener('click', next);
+$('idk').addEventListener('click', reveal);
+$('quit').addEventListener('click', function(){ end(); });
 
 function end(){
-  clearInterval(tick);
+  clearInterval(tick); shown=false; cur=null;
   $('game').style.display='none';
   $('results').style.display='block';
   $('rScore').textContent=score;
   $('rRate').textContent = score>0
-    ? ( ((num('dur')||120)/score).toFixed(2) + ' seconds per problem' )
+    ? ( (Math.max(1,(num('dur')||120)-timeLeft)/score).toFixed(2) + ' seconds per problem' )
     : 'No problems solved';
   var rows='';
   Object.keys(stats).forEach(function(m){
@@ -628,6 +1553,8 @@ function end(){
     rows+='<tr><td>'+m.replace('&','&amp;')+'</td><td class="n">'+s.count+'</td><td class="n">'+avg+'s avg</td></tr>';
   });
   $('rBreak').innerHTML=rows;
+  $('rMiss').innerHTML = missed.length ? '<div class="sect">Looked up this round</div>'+missed.map(function(x){
+    return '<div class="miss">'+(x.p.given ? x.p.given+' &nbsp; ' : '')+x.p.text+(x.p.est?' \u2248 ':' = ')+'<b>'+x.a+'</b></div>'; }).join('') : '';
 }
 
 $('startBtn').addEventListener('click', start);
@@ -635,6 +1562,8 @@ $('againBtn').addEventListener('click', function(){
   $('results').style.display='none';
   $('config').style.display='block';
 });
+$('config').addEventListener('change', save);
+load();
 </script>
 </body>
 </html>
