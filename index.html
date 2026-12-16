@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math Trainer</title>
+<style>
+  html, body { margin: 0; background: #fff; color: #000; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 16px; }
+  .wrap { max-width: 660px; margin: 36px auto; padding: 0 18px; }
+  h1 { font-weight: normal; font-size: 22px; margin: 0 0 18px; }
+
+  table.cfg { border-collapse: collapse; }
+  table.cfg td { padding: 3px 6px; vertical-align: middle; }
+  table.cfg td.lab { text-align: right; white-space: nowrap; }
+  input[type=number], input[type=text], select { font-family: inherit; font-size: 15px; }
+  input.r { width: 48px; text-align: right; }
+  input.r2 { width: 54px; }
+  .op { color: #555; padding: 0 2px; }
+  .sect { margin: 22px 0 6px; font-weight: bold; }
+  .note { color: #666; font-size: 13px; margin: 2px 0 0; }
+  #err { color: #b00000; font-size: 15px; margin-top: 18px; }
+
+  button.start { font-family: inherit; font-size: 17px; margin-top: 24px;
+    padding: 6px 22px; cursor: pointer; }
+
+  #game .bar { font-size: 16px; color: #333; }
+  #game .bar b { color: #000; }
+  .problem { font-size: 44px; line-height: 1.35; margin: 46px 0; }
+  #prob { display: inline-block; }
+  .problem sup, .problem sub { font-size: 58%; line-height: 0; }
+  .problem input { font-family: inherit; font-size: 44px; width: 190px;
+    border: none; border-bottom: 2px solid #000; outline: none; border-radius: 0; }
+  .problem input.est { border-bottom-color: #0000cc; }
+  .hint { font-size: 14px; line-height: 18px; color: #666; height: 18px; margin-top: 6px; }
+
+  #results h1 { margin-bottom: 8px; }
+  #results .big { font-size: 40px; margin: 10px 0 4px; }
+  #results table { border-collapse: collapse; margin: 14px 0; }
+  #results td { padding: 2px 14px 2px 0; }
+  #results td.n { text-align: right; }
+
+  @media (max-width: 560px) {
+    .wrap { margin: 20px auto; padding: 0 12px; }
+    table.cfg td { padding: 3px 1px; }
+    input.r { width: 36px; }
+    .op { padding: 0; }
+    .problem, .problem input { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ CONFIG ============ -->
+<div class="wrap" id="config">
+  <h1>Math Trainer</h1>
+
+  <div class="sect">Arithmetic</div>
+  <table class="cfg">
+    <tr>
+      <td><input type="checkbox" id="en_add" checked></td>
+      <td class="lab"><label for="en_add">Addition</label></td>
+      <td><input class="r" type="number" step="any" id="add_a1" value="2"></td><td class="op">to</td>
+      <td><input class="r" type="number" step="any" id="add_a2" value="100"></td><td class="op">+</td>
+      <td><input class="r" type="number" step="any" id="add_b1" value="2"></td><td class="op">to</td>
+      <td><input class="r" type="number" step="any" id="add_b2" value="100"></td>
+    </tr>
+    <tr>
+      <td><input type="checkbox" id="en_sub" checked></td>
+      <td class="lab"><label for="en_sub">Subtraction</label></td>
+      <td><input class="r" type="number" step="any" id="sub_a1" value="2"></td><td class="op">to</td>
+      <td><input class="r" type="number" step="any" id="sub_a2" value="100"></td><td class="op">+</td>
+      <td><input class="r" type="number" step="any" id="sub_b1" value="2"></td><td class="op">to</td>
+      <td><input class="r" type="number" step="any" id="sub_b2" value="100"></td>
+    </tr>
+    <tr>
+      <td><input type="checkbox" id="en_mul" checked></td>
+      <td class="lab"><label for="en_mul">Multiplication</label></td>
+      <td><input class="r" type="number" step="any" id="mul_a1" value="2"></td><td class="op">to</td>
+      <td><input class="r" type="number" step="any" id="mul_a2" value="12"></td><td class="op">×</td>
+      <td><input class="r" type="number" step="any" id="mul_b1" value="2"></td><td class="op">to</td>
+      <td><input class="r" type="number" step="any" id="mul_b2" value="100"></td>
+    </tr>
+    <tr>
+      <td><input type="checkbox" id="en_div" checked></td>
+      <td class="lab"><label for="en_div">Division</label></td>
+      <td><input class="r" type="number" step="any" id="div_a1" value="2"></td><td class="op">to</td>
+      <td><input class="r" type="number" step="any" id="div_a2" value="12"></td><td class="op">×</td>
+      <td><input class="r" type="number" step="any" id="div_b1" value="2"></td><td class="op">to</td>
+      <td><input class="r" type="number" step="any" id="div_b2" value="100"></td>
+    </tr>
+  </table>
+  <div class="note">Subtraction and division are shown as the inverse of the ranges above, so answers stay in range and always come out exact.</div>
+
+  <div class="sect">Decimals</div>
+  <table class="cfg">
+    <tr>
+      <td><input type="checkbox" id="dec_on"></td>
+      <td><label for="dec_on">Include decimals</label> in
+        <input class="r2" type="number" min="1" max="100" id="dec_pct" value="50"> % of problems</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td>up to
+        <select id="dec_places" aria-label="Decimal places">
+          <option value="1">1 decimal place</option>
+          <option value="2">2 decimal places</option>
+          <option value="3">3 decimal places</option>
+        </select>
+        in
+        <select id="dec_both" aria-label="Which numbers have decimals">
+          <option value="one">one of the numbers</option>
+          <option value="both">both numbers</option>
+        </select></td>
+    </tr>
+  </table>
+  <div class="note">Applies to + − × ÷ and to exponents (as 1.2², 0.5³).</div>
+
+  <div class="sect">Powers, roots &amp; logs</div>
+  <table class="cfg">
+    <tr>
+      <td><input type="checkbox" id="en_pow"></td>
+      <td class="lab"><label for="en_pow">Exponents</label></td>
+      <td>base <input class="r" type="number" id="pow_a1" value="2"> to
+        <input class="r" type="number" id="pow_a2" value="12">, power
+        <input class="r" type="number" id="pow_b1" value="2"> to
+        <input class="r" type="number" id="pow_b2" value="4"></td>
+    </tr>
+    <tr>
+      <td><input type="checkbox" id="en_root"></td>
+      <td class="lab"><label for="en_root">Roots</label></td>
+      <td><select id="root_kind" aria-label="Root type">
+          <option value="2">√ only</option>
+          <option value="3">√ and ∛</option>
+        </select>
+        with answers <input class="r" type="number" id="root_1" value="2"> to
+        <input class="r" type="number" id="root_2" value="20"></td>
+    </tr>
+    <tr>
+      <td><input type="checkbox" id="en_log"></td>
+      <td class="lab"><label for="en_log">Logarithms</label></td>
+      <td>base <input class="r" type="number" id="log_1" value="2"> to
+        <input class="r" type="number" id="log_2" value="10"></td>
+    </tr>
+  </table>
+
+  <div class="sect">Counting</div>
+  <table class="cfg">
+    <tr>
+      <td><input type="checkbox" id="en_fac"></td>
+      <td class="lab"><label for="en_fac">Factorials</label></td>
+      <td>n from <input class="r" type="number" id="fac_1" value="3"> to
+        <input class="r" type="number" id="fac_2" value="10">
+        <select id="fac_kind" aria-label="Factorial type">
+          <option value="1">n! only</option>
+          <option value="2">n! and n!/k!</option>
+        </select></td>
+    </tr>
+    <tr>
+      <td><input type="checkbox" id="en_per"></td>
+      <td class="lab"><label for="en_per">Permutations</label></td>
+      <td>P(n, r), n from <input class="r" type="number" id="per_1" value="3"> to
+        <input class="r" type="number" id="per_2" value="10">, r up to
+        <input class="r" type="number" id="per_r" value="4"></td>
+    </tr>
+    <tr>
+      <td><input type="checkbox" id="en_com"></td>
+      <td class="lab"><label for="en_com">Combinations</label></td>
+      <td>C(n, r), n from <input class="r" type="number" id="com_1" value="4"> to
+        <input class="r" type="number" id="com_2" value="12">, r up to
+        <input class="r" type="number" id="com_r" value="6"></td>
+    </tr>
+  </table>
+  <div class="note">Exponents, logarithms, factorials, permutations and combinations use numbers no larger than
+    <input class="r2" type="number" id="cap" value="10000" aria-label="Largest number allowed" style="width:72px"></div>
+
+  <div class="sect">Number sense</div>
+  <table class="cfg">
+    <tr>
+      <td><input type="checkbox" id="en_mod"></td>
+      <td class="lab"><label for="en_mod">Remainders</label></td>
+      <td>a mod b, a up to <input class="r2" type="number" id="mod_a" value="200">, b up to
+        <input class="r" type="number" id="mod_b" value="12"></td>
+    </tr>
+    <tr>
+      <td><input type="checkbox" id="en_gcd"></td>
+      <td class="lab"><label for="en_gcd">GCF &amp; LCM</label></td>
+      <td>numbers up to <input class="r" type="number" id="gcd_max" value="60"></td>
+    </tr>
+    <tr>
+      <td><input type="checkbox" id="en_frc"></td>
+      <td class="lab"><label for="en_frc">Fractions &amp; %</label></td>
+      <td>"3/8 of 64", "15% of 80"</td>
+    </tr>
+  </table>
+
+  <div class="sect">Intuition</div>
+  <table class="cfg">
+    <tr>
+      <td><input type="checkbox" id="en_est"></td>
+      <td class="lab"><label for="en_est">Estimation</label></td>
+      <td>big × and ÷</td>
+    </tr>
+    <tr>
+      <td><input type="checkbox" id="en_exp"></td>
+      <td class="lab"><label for="en_exp">e<sup>x</sup> and ln x</label></td>
+      <td>e<sup>x</sup> with x up to <input class="r" type="number" step="any" id="exp_max" value="5">, ln x with x up to
+        <input class="r2" type="number" id="ln_max" value="100"></td>
+    </tr>
+    <tr>
+      <td><input type="checkbox" id="en_trg"></td>
+      <td class="lab"><label for="en_trg">Trig</label></td>
+      <td><select id="trg_unit" aria-label="Angle unit">
+          <option value="rad">radians</option>
+          <option value="deg">degrees</option>
+          <option value="mix">both</option>
+        </select>
+        <select id="trg_rng" aria-label="Angle range">
+          <option value="1">first quadrant</option>
+          <option value="4">full circle</option>
+        </select></td>
+    </tr>
+    <tr>
+      <td><input type="checkbox" id="en_alg"></td>
+      <td class="lab"><label for="en_alg">Solve for x</label></td>
+      <td><select id="alg_diff" aria-label="Equation type">
+          <option value="1">ax + b = c</option>
+          <option value="2">also ax + b = cx + d</option>
+        </select></td>
+    </tr>
+    <tr>
+      <td><input type="checkbox" id="en_chn"></td>
+      <td class="lab"><label for="en_chn">Chain</label></td>
+      <td>hold a running value through
+        <input class="r2" type="number" id="chn_len" value="3"> operations</td>
+    </tr>
+    <tr>
+      <td><input type="checkbox" id="en_mix"></td>
+      <td class="lab"><label for="en_mix">Mixed expression</label></td>
+      <td>order of operations, <input class="r2" type="number" id="mix_len" value="3"> terms</td>
+    </tr>
+  </table>
+  <div class="note">Estimation, e<sup>x</sup>, ln and trig: land within
+    <input class="r2" type="number" id="est_tol" value="10" aria-label="Tolerance percent"> % and press Enter.</div>
+
+  <div class="sect">Session</div>
+  <table class="cfg">
+    <tr>
+      <td class="lab"><label for="dur">Duration</label></td>
+      <td><input class="r2" type="number" id="dur" value="120"></td>
+      <td>seconds</td>
+    </tr>
+  </table>
+
+  <div id="err" role="alert"></div>
+  <button class="start" id="startBtn">Start</button>
+</div>
+
+<!-- ============ GAME ============ -->
+<div class="wrap" id="game" style="display:none">
+  <div class="bar">Seconds left: <b id="timeLeft">0</b> &nbsp;&nbsp; Score: <b id="score">0</b></div>
+  <div class="problem"><span id="prob"></span>
+    <input id="ans" type="text" inputmode="decimal" aria-label="Answer" autocomplete="off" autocorrect="off" spellcheck="false">
+    <div class="hint" id="hint"></div>
+  </div>
+</div>
+
+<!-- ============ RESULTS ============ -->
+<div class="wrap" id="results" style="display:none">
+  <h1>Time!</h1>
+  <div class="big">Score: <span id="rScore"></span></div>
+  <div id="rRate"></div>
+  <table id="rBreak"></table>
+  <button class="start" id="againBtn">New game</button>
+</div>
+
+<script>
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+function rand(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function num(id){ return parseInt($(id).value,10) || 0; }
+function gcd(a,b){ while(b){ var t=b; b=a%b; a=t; } return a; }
+// a [low, high] pair from two boxes, in order even if typed backwards
+function range(id1,id2){
+  var a=parseFloat($(id1).value)||0, b=parseFloat($(id2).value)||0;
+  return a<=b ? [a,b] : [b,a];
+}
+// whole-number range, never below min
+function irange(id1,id2,min){
+  var r=range(id1,id2);
+  return [Math.max(min,Math.ceil(r[0])), Math.floor(r[1])];
+}
+
+// ---------- exact decimals ----------
+// A number is { n, p }, meaning n / 10^p with n whole, so no floating-point error.
+function show(x){
+  var s=String(Math.abs(x.n)), p=x.p;
+  if(p>0){
+    while(s.length<=p) s='0'+s;
+    s=(s.slice(0,-p)+'.'+s.slice(-p)).replace(/\.?0+$/,'');
+  }
+  return (x.n<0 ? '−' : '')+s;
+}
+function val(x){ return Number(show(x).replace('−','-')); }
+function paren(x){ return x.n<0 ? '('+show(x)+')' : show(x); }
+function addD(a,b){
+  var p=Math.max(a.p,b.p);
+  return { n:a.n*Math.pow(10,p-a.p)+b.n*Math.pow(10,p-b.p), p:p };
+}
+function mulD(a,b){ return { n:a.n*b.n, p:a.p+b.p }; }
+
+// random number in r with p decimal places; more places only if none fit
+function draw(r,p){
+  for(var q=p;q<=3;q++){
+    var s=Math.pow(10,q), lo=Math.ceil(r[0]*s-1e-6), hi=Math.floor(r[1]*s+1e-6);
+    if(lo>hi) continue;
+    var n=rand(lo,hi);
+    for(var i=0;i<40 && q>0 && n%10===0;i++) n=rand(lo,hi);   // want a real last digit
+    return { n:n, p:q };
+  }
+  return { n:Math.round(r[0]), p:0 };
+}
+function useDecimals(){ return $('dec_on').checked && Math.random()*100 < num('dec_pct'); }
+// decimal places for the two numbers of a problem
+function places(){
+  if(!useDecimals()) return [0,0];
+  var max=num('dec_places');
+  if($('dec_both').value==='both') return [rand(1,max),rand(1,max)];
+  return Math.random()<0.5 ? [rand(1,max),0] : [0,rand(1,max)];
+}
+function two(key){
+  var p=places();
+  return [draw(range(key+'_a1',key+'_a2'),p[0]), draw(range(key+'_b1',key+'_b2'),p[1])];
+}
+
+// ---------- problem generators ----------
+// each returns { mode, text, answer, est?, tol?, hint?, sign? }
+var G = {};
+
+G.Addition = function(){
+  var t=two('add');
+  return { mode:'Addition', text:show(t[0])+' + '+paren(t[1]), answer:val(addD(t[0],t[1])) };
+};
+G.Subtraction = function(){
+  var t=two('sub');
+  return { mode:'Subtraction', text:show(addD(t[0],t[1]))+' − '+paren(t[0]), answer:val(t[1]) };
+};
+G.Multiplication = function(){
+  var t=two('mul');
+  return { mode:'Multiplication', text:show(t[0])+' × '+paren(t[1]), answer:val(mulD(t[0],t[1])) };
+};
+G.Division = function(){
+  var t=two('div'), d=t[0], q=t[1];
+  if(d.n===0) d={ n:1, p:0 };
+  return { mode:'Division', text:show(mulD(d,q))+' ÷ '+paren(d), answer:val(q) };
+};
+
+// These modes list every problem the settings allow, then draw from the list.
+var pools = {};
+var BUILD = {
+  'Exponents': function(cap){
+    var a=irange('pow_a1','pow_a2',0), b=irange('pow_b1','pow_b2',0), out=[];
+    for(var x=a[0];x<=a[1];x++) for(var e=b[0];e<=b[1];e++){
+      if(x===0 && e===0) continue;
+      var v=Math.pow(x,e);
+      if(v>cap) break;
+      out.push({ x:x, e:e, v:v });
+    }
+    return out;
+  },
+  'Roots': function(){
+    var r=irange('root_1','root_2',1), out=[];
+    for(var x=r[0];x<=r[1];x++){
+      out.push({ text:'√'+(x*x), answer:x });
+      if($('root_kind').value==='3') out.push({ text:'∛'+(x*x*x), answer:x });
+    }
+    return out;
+  },
+  'Logarithms': function(cap){
+    var r=irange('log_1','log_2',2), out=[];
+    for(var b=r[0];b<=r[1];b++)
+      for(var k=2, v=b*b; v<=cap; k++, v*=b) out.push({ text:'log<sub>'+b+'</sub> '+v, answer:k });
+    return out;
+  },
+  'Factorials': function(cap){
+    var r=irange('fac_1','fac_2',0), ratio=$('fac_kind').value==='2', out=[];
+    for(var n=r[0];n<=Math.min(r[1],170);n++){
+      var f=1; for(var i=2;i<=n;i++) f*=i;
+      if(f<=cap) out.push({ text:n+'!', answer:f });
+      if(ratio) for(var k=n-2, v=n*(n-1); k>=2 && v<=cap; v*=k, k--)
+        out.push({ text:n+'! / '+k+'!', answer:v });
+    }
+    return out;
+  },
+  'Permutations': function(cap){
+    var n0=irange('per_1','per_2',2), rm=num('per_r'), out=[];
+    for(var n=n0[0];n<=n0[1];n++)
+      for(var r=2, v=n*(n-1); r<=Math.min(rm,n) && v<=cap; v*=(n-r), r++)
+        out.push({ text:'P('+n+', '+r+')', answer:v });
+    return out;
+  },
+  'Combinations': function(cap){
+    var n0=irange('com_1','com_2',2), rm=num('com_r'), out=[];
+    for(var n=n0[0];n<=n0[1];n++)
+      for(var r=2, v=n*(n-1)/2; r<=Math.min(rm,n-1); v=v*(n-r)/(r+1), r++)
+        if(v<=cap) out.push({ text:'C('+n+', '+r+')', answer:v });
+    return out;
+  }
+};
+Object.keys(BUILD).forEach(function(m){
+  G[m] = function(){ var q=pick(pools[m]); return { mode:m, text:q.text, answer:q.answer }; };
+});
+G.Exponents = function(){
+  var q=pick(pools.Exponents), dec=useDecimals() && q.e>0 && q.x%10!==0;
+  var base={ n:q.x, p:dec?1:0 }, ans={ n:q.v, p:dec?q.e:0 };   // 12^2 = 144  ->  1.2^2 = 1.44
+  return { mode:'Exponents', text:show(base)+'<sup>'+q.e+'</sup>', answer:val(ans) };
+};
+
+G.Remainders = function(){
+  var b=rand(3,Math.max(3,num('mod_b'))), a=rand(b+1,Math.max(b+1,num('mod_a')));
+  return { mode:'Remainders', text:a+' mod '+b, answer:a%b };
+};
+G['GCF & LCM'] = function(){
+  var max=Math.max(12,num('gcd_max')), x, y, g;
+  for(var i=0;i<500;i++){                       // want a shared factor that isn't just the smaller number
+    x=rand(4,max); y=rand(4,max); g=gcd(x,y);
+    if(g>1 && g!==x && g!==y) break;
+    x=8; y=12; g=4;
+  }
+  if(Math.random()<0.5) return { mode:'GCF & LCM', text:'GCF('+x+', '+y+')', answer:g };
+  return { mode:'GCF & LCM', text:'LCM('+x+', '+y+')', answer:x*y/g };
+};
+
+function tolerance(){ return (num('est_tol')||10)/100; }
+G.Estimation = function(){
+  var tol = tolerance();
+  if(Math.random()<0.5){
+    var a=rand(100,999), b=rand(11,99);
+    return { mode:'Estimation', text:a+' × '+b, answer:a*b, est:true, tol:tol };
+  } else {
+    var x=rand(1000,9999), y=rand(11,99);
+    return { mode:'Estimation', text:x+' ÷ '+y, answer:x/y, est:true, tol:tol };
+  }
+};
+G['e^x & ln'] = function(){
+  var m='e^x & ln', tol=tolerance();
+  if(Math.random()<0.5){
+    var x=draw([0.1, Math.max(0.2, parseFloat($('exp_max').value)||5)],1);
+    return { mode:m, text:'e<sup>'+show(x)+'</sup>', answer:Math.exp(val(x)), est:true, tol:tol };
+  }
+  var n=rand(2,Math.max(3,num('ln_max')));
+  return { mode:m, text:'ln '+n, answer:Math.log(n), est:true, tol:tol };
+};
+G.Trig = function(){
+  var u=$('trg_unit').value, full=$('trg_rng').value==='4', deg = u==='deg' || (u==='mix' && Math.random()<0.5);
+  var fn, label, ang, v;
+  do {                                          // skip zeros and blow-ups: a % tolerance means nothing there
+    fn=pick(['sin','cos','tan']);
+    if(deg){ var d=5*rand(1, full?71:17); label=d+'°'; ang=d*Math.PI/180; }
+    else {
+      var den=pick([3,4,5,6,8,12]), k=rand(1, full ? 2*den-1 : Math.ceil(den/2)-1), g=gcd(k,den);
+      var a=k/g, b=den/g;
+      label = b===1 ? (a===1?'':a)+'π' : '('+(a===1?'':a)+'π/'+b+')';
+      ang=k*Math.PI/den;
+    }
+    v=Math[fn](ang);
+  } while(Math.abs(v)<0.08 || Math.abs(v)>12);
+  return { mode:'Trig', text:fn+' '+label, answer:v, est:true, tol:tolerance(), sign:full };
+};
+
+G['Solve for x'] = function(){
+  var hard = $('alg_diff').value==='2';
+  var x=rand(2,12);
+  if(hard && Math.random()<0.5){
+    // ax + b = cx + d, with a != c, integer x
+    var a=rand(3,9), c=rand(1,a-1), b=rand(1,15);
+    var d=(a-c)*x + b;                // c*x + d = a*x + b  => d = (a-c)x + b
+    return { mode:'Solve for x', text:a+'x + '+b+' = '+(c===1?'':c)+'x + '+d, answer:x, ask:'x' };
+  }
+  var a2=rand(2,9), b2=rand(1,20);
+  return { mode:'Solve for x', text:a2+'x + '+b2+' = '+(a2*x+b2), answer:x, ask:'x' };
+};
+G.Chain = function(){
+  var len = Math.max(2, num('chn_len')||3);
+  var v = rand(2,20);
+  var parts = [String(v)];
+  for(var i=0;i<len;i++){
+    var kind = pick(v>3 ? ['+','-','x'] : ['+','x']);   // never subtract below 1
+    if(kind==='x'){ var m=pick([2,3]); v=v*m; parts.push('×'+m); }
+    else if(kind==='+'){ var p=rand(2,19); v=v+p; parts.push('+'+p); }
+    else { var q=rand(2,Math.min(19, v-1)); v=v-q; parts.push('−'+q); }
+  }
+  return { mode:'Chain', text:parts.join('&nbsp; '), answer:v, hint:'left to right' };
+};
+G['Mixed expression'] = function(){
+  var len=Math.min(6,Math.max(2,num('mix_len')||3)), total=0, text='';
+  for(var i=0;i<len;i++){
+    var a=rand(2,12), b=rand(2,12), t=pick([
+      { s:a+' × '+b, v:a*b }, { s:a+' × '+b, v:a*b },
+      { s:(a*b)+' ÷ '+b, v:a },
+      { s:a+'<sup>2</sup>', v:a*a },
+      { s:pick(['3!','4!']), v:0 },
+      { s:String(a+b), v:a+b }
+    ]);
+    if(t.v===0) t.v = t.s==='3!' ? 6 : 24;
+    var minus = i>0 && t.v<=total && Math.random()<0.5;
+    text += i===0 ? t.s : (minus?' − ':' + ')+t.s;
+    total += minus ? -t.v : t.v;
+  }
+  return { mode:'Mixed expression', text:text, answer:total };
+};
+G['Fractions & %'] = function(){
+  if(Math.random()<0.5){
+    var d=pick([2,3,4,5,6,8,10]); var n=rand(1,d-1); var k=rand(2,12);
+    return { mode:'Fractions & %', text:n+'/'+d+' of '+(d*k), answer:n*k };
+  } else {
+    var p=pick([5,10,15,20,25,40,50,75]);
+    var step=100/gcd(p,100);          // base must be a multiple of this for integer answer
+    var base=step*rand(1,9);
+    return { mode:'Fractions & %', text:p+'% of '+base, answer:p*base/100 };
+  }
+};
+
+// ---------- game state ----------
+var active=[], cur=null, score=0, timeLeft=0, tick=null, pStart=0;
+var stats={};
+
+function enabled(){
+  var map=[
+    ['en_add','Addition'],['en_sub','Subtraction'],['en_mul','Multiplication'],['en_div','Division'],
+    ['en_pow','Exponents'],['en_root','Roots'],['en_log','Logarithms'],
+    ['en_fac','Factorials'],['en_per','Permutations'],['en_com','Combinations'],
+    ['en_mod','Remainders'],['en_gcd','GCF & LCM'],['en_frc','Fractions & %'],
+    ['en_est','Estimation'],['en_exp','e^x & ln'],['en_trg','Trig'],
+    ['en_alg','Solve for x'],['en_chn','Chain'],['en_mix','Mixed expression']
+  ];
+  var out=[];
+  map.forEach(function(m){ if($(m[0]).checked) out.push(m[1]); });
+  return out;
+}
+
+function start(){
+  active = enabled();
+  var err='', cap=num('cap')||10000;
+  if(active.length===0) err='Pick at least one type.';
+  active.forEach(function(m){
+    if(!BUILD[m]) return;
+    pools[m]=BUILD[m](cap);
+    if(pools[m].length===0 && !err) err=m+': no problems fit those settings. Widen the range or raise the largest number.';
+  });
+  $('err').textContent=err;
+  if(err) return;
+  cur=null; score=0; timeLeft=num('dur')||120; stats={};
+  $('config').style.display='none';
+  $('results').style.display='none';
+  $('game').style.display='block';
+  $('score').textContent='0';
+  $('timeLeft').textContent=timeLeft;
+  next();
+  $('ans').focus();
+  clearInterval(tick);
+  tick=setInterval(function(){
+    timeLeft--;
+    $('timeLeft').textContent=timeLeft;
+    if(timeLeft<=0) end();
+  },1000);
+}
+
+function next(){
+  var last = cur ? cur.text : '';
+  for(var i=0;i<12;i++){ cur = G[pick(active)](); if(cur.text!==last) break; }   // no back-to-back repeats
+  $('prob').innerHTML = cur.text + (cur.ask ? ', &nbsp;'+cur.ask : '') + (cur.est ? ' &nbsp;≈&nbsp;' : ' &nbsp;=&nbsp;');
+  var inp=$('ans');
+  inp.value='';
+  inp.className = cur.est ? 'est' : '';
+  inp.inputMode = (cur.sign || cur.answer<0) ? 'text' : 'decimal';   // phone number pads have no minus key
+  $('hint').textContent = cur.est ? ('within '+Math.round(cur.tol*100)+'% — Enter to submit') : (cur.hint||'');
+  pStart = performance.now();
+}
+
+function record(){
+  var m=cur.mode;
+  if(!stats[m]) stats[m]={ count:0, ms:0 };
+  stats[m].count++;
+  stats[m].ms += (performance.now()-pStart);
+}
+
+function correct(){
+  record();
+  score++;
+  $('score').textContent=score;
+  next();
+}
+
+// accepts .5, 1,200 and either minus sign; NaN if it isn't a number yet
+function typed(){
+  var v=$('ans').value.replace(/[,\s]/g,'').replace('−','-');
+  return /^-?(\d+\.?\d*|\.\d+)$/.test(v) ? Number(v) : NaN;
+}
+
+$('ans').addEventListener('input', function(){
+  if(!cur || cur.est) return;         // estimation waits for Enter
+  if(typed()===cur.answer) correct();
+});
+
+$('ans').addEventListener('keydown', function(e){
+  if(e.key!=='Enter' || !cur) return;
+  var v=typed();
+  if(isNaN(v)) return;
+  if(cur.est){
+    if(Math.abs(v-cur.answer) <= cur.tol*Math.abs(cur.answer)) correct();
+    else { this.value=''; $('hint').textContent='off — try again'; }
+  } else if(v===cur.answer){ correct(); }
+});
+
+function end(){
+  clearInterval(tick);
+  $('game').style.display='none';
+  $('results').style.display='block';
+  $('rScore').textContent=score;
+  $('rRate').textContent = score>0
+    ? ( ((num('dur')||120)/score).toFixed(2) + ' seconds per problem' )
+    : 'No problems solved';
+  var rows='';
+  Object.keys(stats).forEach(function(m){
+    var s=stats[m], avg=(s.ms/s.count/1000).toFixed(2);
+    rows+='<tr><td>'+m.replace('&','&amp;')+'</td><td class="n">'+s.count+'</td><td class="n">'+avg+'s avg</td></tr>';
+  });
+  $('rBreak').innerHTML=rows;
+}
+
+$('startBtn').addEventListener('click', start);
+$('againBtn').addEventListener('click', function(){
+  $('results').style.display='none';
+  $('config').style.display='block';
+});
+</script>
+</body>
+</html>
